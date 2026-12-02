@@ -7,11 +7,13 @@ Web app học tiếng Anh từ **mất gốc** đến **TOEIC 900**, dùng đư�
 ## Có gì bên trong
 | Phần | Nội dung |
 |---|---|
-| Từ vựng | 768 từ / 64 chủ đề, 4 cấp độ (Mất gốc → TOEIC 900). Thẻ lật, kiểm tra 4 kiểu, ôn tập ngắt quãng (lặp lại đúng lúc sắp quên) |
+| Từ vựng | 2.800+ từ: 168 từ giao tiếp, 600 từ TOEIC (50 chủ đề), 2.036 từ thông dụng (Oxford 3000) – có phiên âm, nghĩa Việt, câu ví dụ. Thẻ lật, kiểm tra 4 kiểu, ôn tập ngắt quãng |
+| Ngân hàng câu | 19.700 câu Anh – Việt (Tatoeba), 9.500 câu có giọng đọc người thật |
+| Luyện đề TOEIC | Part 2 (hỏi đáp nghe), Part 5 (60 câu điền từ), Part 6, Part 7 – có giải thích |
 | Ngữ pháp | 24 bài giải thích bằng tiếng Việt + bài tập có giải thích |
-| Nghe | 12 hội thoại theo chủ đề (máy đọc), nghe chép chính tả, danh sách video/phim/hoạt hình |
+| Nghe | 12 hội thoại theo chủ đề, nghe chép chính tả 19.000 câu (giọng người thật), danh sách video/phim/hoạt hình |
 | Nói | Shadowing có chấm điểm phát âm, hội thoại phân vai, nói tự do kiểu TOEIC Speaking |
-| Viết | 9 đề (câu, đoạn văn, ghi chú, email, thông báo, thư, bài luận TOEIC) có dàn ý + bài mẫu + chấm bài |
+| Viết | Ghép câu Việt → Anh, dịch câu, và 9 đề (câu, đoạn văn, ghi chú, email, thông báo, thư, bài luận TOEIC) có dàn ý + bài mẫu + chấm bài |
 | Sách song ngữ | 10 truyện Anh – Việt theo cấp độ, đọc mẫu, chạm vào từ để tra nghĩa |
 | Trợ lý | Tra từ, gợi ý ngữ pháp, lộ trình (ngoại tuyến); bật Gemini miễn phí để có gia sư AI |
 | Thưởng | Pháo giấy, âm thanh, rung, XP, chuỗi ngày, huy hiệu, con đường tới 900 |
@@ -31,4 +33,5 @@ Tự động lưu trên thiết bị. Chuyển máy: **Cài đặt → Tải fil
 - iPhone (Safari): nút Chia sẻ → **Thêm vào MH chính**.
 
 ## Nguồn nội dung
+Câu ví dụ Anh – Việt và bản ghi âm từ [Tatoeba](https://tatoeba.org) (câu: CC BY 2.0 FR; giọng đọc: giấy phép theo từng bản ghi, hiển thị trong app). Danh sách 3000 từ thông dụng lấy từ tài liệu học tập của người dùng.
 Danh sách chủ đề từ vựng TOEIC dựa theo cấu trúc 50 bài của *600 Essential Words for the TOEIC*; định nghĩa tiếng Việt, câu ví dụ, bài ngữ pháp, hội thoại, đề viết và truyện ngắn do dự án tự biên soạn. Truyện ngụ ngôn Aesop và "The Gift of the Magi" (O. Henry) thuộc phạm vi công cộng, được kể lại đơn giản.

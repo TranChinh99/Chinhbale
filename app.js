@@ -26,7 +26,7 @@ try { navigator.storage?.persist?.(); } catch(e){}
 /* ---------------- Từ vựng ---------------- */
 let TOPICS = [], WORDS = {}, WLIST = [];
 async function loadVocab(){
-  const files = ["data/vocab-basic.txt","data/vocab-toeic-a.txt","data/vocab-toeic-b.txt"];
+  const files = ["data/vocab-basic.txt","data/vocab-toeic-a.txt","data/vocab-toeic-b.txt","data/vocab-3000.txt"];
   const texts = await Promise.all(files.map(f => fetch(f).then(r => r.text())));
   let cur = null;
   for (const t of texts) for (const raw of t.split("\n")) {
@@ -52,11 +52,48 @@ function findWord(q){
 function dailyWords(){
   if (S.daily.date !== today() || S.daily.n !== S.wordsPerDay) {
     const lvl = S.level || 1;
-    const pool = WLIST.filter(o => o.level >= lvl && !S.words[o.id]).concat(WLIST.filter(o => o.level < lvl && !S.words[o.id]));
+    const pool = WLIST.filter(o => !S.words[o.id]).sort((a, b) => ((a.level < lvl) - (b.level < lvl)) || (a.level - b.level));
     S.daily = {date: today(), n: S.wordsPerDay, list: pool.slice(0, S.wordsPerDay).map(o => o.id)};
     save();
   }
   return S.daily.list.map(id => WORDS[id]).filter(Boolean);
+}
+
+/* ---------------- Ngân hàng câu Tatoeba (Anh – Việt, giọng người thật) ---------------- */
+let BANK = null;
+async function loadBank(){
+  if (BANK) return BANK;
+  const t = await fetch("data/sentences.txt").then(r => r.text()); const B = {1:[],2:[],3:[],4:[]}; let L = 1;
+  for (const line of t.split("\n")) { if (!line) continue; if (line[0] === "#") { L = +line.slice(1); continue; }
+    const [en, vn, id, aid, user, lic] = line.split("|"); B[L].push({en, vn, id, aid, user, lic}); }
+  return BANK = B;
+}
+const pickBank = (lv, needAudio) => { const a = BANK[lv].filter(x => !needAudio || x.aid); return a[Math.floor(Math.random() * a.length)]; };
+let curAudio = null;
+function playReal(x, slow){
+  return new Promise(res => {
+    const tts = () => say(x.en, {rate: slow ? .65 : S.rate}).then(res);
+    if (!x.aid) return tts();
+    try { curAudio?.pause(); } catch(e){}
+    const urls = [`https://tatoeba.org/audio/download/${encodeURIComponent(x.aid)}`, `https://audio.tatoeba.org/sentences/eng/${encodeURIComponent(x.id)}.mp3`];
+    const tryUrl = k => { if (k >= urls.length) return tts();
+      const a = curAudio = new Audio(urls[k]); a.playbackRate = slow ? .75 : 1;
+      a.onended = () => res(); a.onerror = () => tryUrl(k + 1); a.play().catch(() => tryUrl(k + 1)); };
+    tryUrl(0);
+  });
+}
+const credit = x => `<div class="small muted" style="margin-top:6px">Câu: Tatoeba #${esc(x.id)} (CC BY 2.0 FR)${x.aid ? ` · Giọng đọc: ${esc(x.user)} (${esc(x.lic)})` : " · giọng máy"}</div>`;
+async function examplesFor(w){
+  await loadBank(); const re = new RegExp("\\b" + w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i"); const out = [];
+  for (const L of [1,2,3,4]) for (const x of BANK[L]) { if (re.test(x.en)) { out.push(x); if (out.length >= 6) return out; } }
+  return out;
+}
+function showExamples(w){
+  const pop = document.createElement("div"); pop.className = "modal"; pop.innerHTML = `<div class="card"><h2>Ví dụ với "${esc(w)}"</h2><div id="exl">Đang tìm...</div><button class="btn primary" style="margin-top:10px">Đóng</button></div>`;
+  document.body.append(pop); const close = () => { pop.remove(); stopSay(); }; pop.querySelector("button").onclick = close; pop.onclick = e => { if (e.target === pop) close(); };
+  examplesFor(w).then(list => { const el = pop.querySelector("#exl");
+    el.innerHTML = list.length ? list.map((x,k) => `<div class="line"><div style="flex:1"><b>${esc(x.en)}</b><div class="vn">${esc(x.vn)}</div></div><button class="btn sm" data-px="${k}">${ico("play",14)}</button></div>`).join("") : "Chưa có ví dụ cho từ này.";
+    el.querySelectorAll("[data-px]").forEach(b => b.onclick = () => playReal(list[+b.dataset.px])); });
 }
 
 /* ---------------- Âm thanh, rung, hiệu ứng thưởng ---------------- */
@@ -149,7 +186,7 @@ function say(text, {voice = 0, rate = S.rate, pitch = 1} = {}){
     } catch(e){ res(); }
   });
 }
-const stopSay = () => { try { speechSynthesis.cancel(); } catch(e){} };
+const stopSay = () => { try { speechSynthesis.cancel(); } catch(e){} try { curAudio?.pause(); } catch(e){} };
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function hear(){
   return new Promise((res, rej) => {
@@ -180,9 +217,9 @@ grammar:'<path d="M5 3h10l4 4v14H5z"/><path d="M8 11h8M8 15h8M8 7h4" stroke="var
 speak:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4" fill="none" stroke="currentColor" stroke-width="2"/>',write:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',
 books:'<path d="M3 5c3-1 6-1 9 1v15c-3-2-6-2-9-1zM21 5c-3-1-6-1-9 1v15c3-2 6-2 9-1z"/>',bot:'<rect x="4" y="7" width="16" height="12" rx="4"/><circle cx="9" cy="13" r="1.6" fill="var(--surface)"/><circle cx="15" cy="13" r="1.6" fill="var(--surface)"/><path d="M12 3v4" stroke="currentColor" stroke-width="2"/>',
 settings:'<circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3" stroke="currentColor" stroke-width="2.4"/>',
-play:'<path d="M7 4l13 8-13 8z"/>',mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4" fill="none" stroke="currentColor" stroke-width="2"/>'};
+play:'<path d="M7 4l13 8-13 8z"/>',toeic:'<path d="M4 3h16v18H4z"/><path d="M7 8l2 2 4-4M7 15h10" fill="none" stroke="var(--surface)" stroke-width="2"/>',mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4" fill="none" stroke="currentColor" stroke-width="2"/>'};
 const ico = (k, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="currentColor" aria-hidden="true">${I[k]}</svg>`;
-const NAV = [["home","Trang chủ",""],["vocab","Từ vựng",""],["grammar","Ngữ pháp",""],["listen","Nghe",""],["speak","Nói",""],["write","Viết","more"],["books","Sách song ngữ","more"],["bot","Trợ lý",""],["settings","Cài đặt","more"]];
+const NAV = [["home","Trang chủ",""],["vocab","Từ vựng",""],["grammar","Ngữ pháp",""],["listen","Nghe",""],["speak","Nói",""],["toeic","Luyện đề TOEIC","more"],["write","Viết","more"],["books","Sách song ngữ","more"],["bot","Trợ lý",""],["settings","Cài đặt","more"]];
 function renderNav(cur){
   $("#nav").innerHTML = `<div class="brand">RoadTo<span>900</span>Toeic</div>` + NAV.map(([k,t,c]) => `<a href="#/${k}" class="${c} ${cur===k?"on":""}">${ico(k,22)}<span>${t}</span></a>`).join("");
 }
@@ -227,6 +264,7 @@ function home(){
     ${nextG ? `<a class="card tile" href="#/grammar/${nextG.id}"><h3>Ngữ pháp</h3><div class="sub">${esc(nextG.title)}</div></a>` : ""}
     <a class="card tile" href="#/listen/${nextD.id}"><h3>Nghe hội thoại</h3><div class="sub">${esc(nextD.title)}</div></a>
     <a class="card tile" href="#/speak"><h3>Shadowing 5 câu</h3><div class="sub">Nghe – nói theo – máy chấm điểm</div></a>
+    <a class="card tile" href="#/toeic"><h3>Luyện đề TOEIC</h3><div class="sub">Part 2 · 5 · 6 · 7 – làm 10 câu mỗi ngày</div></a>
     <a class="card tile" href="#/books/${nextB.id}"><h3>Đọc truyện song ngữ</h3><div class="sub">${esc(nextB.title)}</div></a>
   </div>
   <div class="grid2" style="margin-top:18px">
@@ -310,17 +348,19 @@ function vocabPage(arg){
     view.innerHTML = `<div class="topbar"><a class="btn sm" href="#/vocab">← Chủ đề</a><span class="chip">${LEVELS[t.level]}</span></div>
     <h1>${esc(t.vn)} <span class="muted" style="font-size:.6em">${esc(t.en)}</span></h1><p class="muted">Đã thuộc ${n}/${t.words.length} từ</p>
     <div class="row" style="margin-bottom:14px"><button class="btn primary" id="learn">Học bằng thẻ</button><button class="btn yellow" id="test">Kiểm tra</button></div>
-    <div class="card">${t.words.map(o => `<div class="line"><div style="flex:1"><b>${esc(o.w)}</b> <span class="ipa">${esc(o.ipa)}</span> <span class="muted small">(${esc(o.pos)})</span> ${S.words[o.id]?.b>=1?'<span class="chip small" style="color:var(--ok)">đã thuộc</span>':""}<div>${esc(o.vn)}</div><div class="small muted"><i>${esc(o.ex)}</i>${o.exvn?" — "+esc(o.exvn):""}</div></div>${speakBtn(o.w)}</div>`).join("")}</div>`;
+    <div class="card">${t.words.map(o => `<div class="line"><div style="flex:1"><b>${esc(o.w)}</b> <span class="ipa">${esc(o.ipa)}</span> <span class="muted small">(${esc(o.pos)})</span> ${S.words[o.id]?.b>=1?'<span class="chip small" style="color:var(--ok)">đã thuộc</span>':""}<div>${esc(o.vn)}</div><div class="small muted"><i>${esc(o.ex)}</i>${o.exvn?" — "+esc(o.exvn):""}</div></div><div class="row" style="flex-wrap:nowrap">${speakBtn(o.w)}<button class="btn sm" data-ex="${esc(o.w)}">Ví dụ</button></div></div>`).join("")}</div>`;
+    $$("[data-ex]").forEach(b => b.onclick = () => showExamples(b.dataset.ex));
     $("#learn").onclick = () => flashSession(t.words, t.vn, "#/vocab/" + t.id);
     $("#test").onclick = () => quizSession(t.words, t.vn, "#/vocab/" + t.id);
     return;
   }
   const lv = +(sessionStorage.vlv || S.level || 1);
-  view.innerHTML = `<h1>Từ vựng</h1><p class="muted">${WLIST.length} từ chia theo 4 cấp độ. Danh sách TOEIC dựa trên 50 chủ đề của "600 Essential Words for the TOEIC".</p>
+  view.innerHTML = `<h1>Từ vựng</h1><p class="muted">${WLIST.length} từ chia theo 4 cấp độ: từ giao tiếp cơ bản, 600 từ TOEIC theo 50 chủ đề, và 3000 từ thông dụng nhất. Bấm "Ví dụ" để xem câu thật có bản dịch.</p>
   <input type="text" id="q" placeholder="Tra từ: gõ tiếng Anh hoặc tiếng Việt..." style="margin-bottom:10px"><div id="qr"></div>
   <div class="tabs">${[1,2,3,4].map(l => `<button data-l="${l}" class="${l===lv?"on":""}">${LEVELS[l]}</button>`).join("")}</div>
-  <div class="grid">${TOPICS.filter(t => t.level === lv).map(t => { const n = t.words.filter(o => S.words[o.id]?.b >= 1).length;
-    return `<a class="card tile" href="#/vocab/${t.id}"><h3>${esc(t.vn)}</h3><div class="sub">${esc(t.en)} · ${n}/${t.words.length}</div><div class="bar"><i style="width:${n/t.words.length*100}%"></i></div></a>`; }).join("")}</div>`;
+  ${[["Chủ đề giao tiếp & TOEIC", t => t.id[0] !== "o"], ["Từ thông dụng nhất (Oxford 3000, sắp theo độ phổ biến)", t => t.id[0] === "o"]].map(([h, f]) => `<h2 style="margin-top:14px">${h}</h2>
+  <div class="grid">${TOPICS.filter(t => t.level === lv && f(t)).map(t => { const n = t.words.filter(o => S.words[o.id]?.b >= 1).length;
+    return `<a class="card tile" href="#/vocab/${t.id}"><h3>${esc(t.vn)}</h3><div class="sub">${esc(t.en)} · ${n}/${t.words.length}</div><div class="bar"><i style="width:${n/t.words.length*100}%"></i></div></a>`; }).join("")}</div>`).join("")}`;
   $$(".tabs button").forEach(b => b.onclick = () => { sessionStorage.vlv = b.dataset.l; vocabPage(); });
   $("#q").oninput = e => { const q = e.target.value.trim().toLowerCase(); if (q.length < 2) return $("#qr").innerHTML = "";
     const r = WLIST.filter(o => o.w.toLowerCase().includes(q) || o.vn.toLowerCase().includes(q)).slice(0, 8);
@@ -428,20 +468,21 @@ function listenPage(arg){
   else {
     lb.innerHTML = `<div class="tabs">${[1,2,3,4].map(l => `<button data-l="${l}" class="${l===lv?"on":""}">${LEVELS[l]}</button>`).join("")}</div><div id="dc"></div>`;
     $$("[data-l]", lb).forEach(b => b.onclick = () => { sessionStorage.llv = b.dataset.l; listenPage(); });
-    const list = DICTATION[lv]; let i = 0;
+    $("#dc").innerHTML = "Đang tải ngân hàng câu...";
+    loadBank().then(() => { let i = 0;
     const show = () => {
-      const s = list[i % list.length];
-      $("#dc").innerHTML = `<div class="card" style="max-width:640px"><div class="chip">Câu ${i % list.length + 1}/${list.length}</div>
-      <div class="row" style="margin:12px 0">${speakBtn(s," Nghe")}<button class="btn sm" data-say="${esc(s)}" data-rate=".65">${ico("play",14)} Nghe chậm</button></div>
-      <input type="text" id="dv" autocomplete="off" placeholder="Gõ lại câu bạn nghe được..."><div class="row" style="margin-top:10px"><button class="btn primary" id="dk">Kiểm tra</button></div><div id="dr"></div></div>`;
-      say(s);
-      const chk = () => { const c = compare(s, $("#dv").value); S.dict[lv + "_" + i] = c.score;
-        if (c.score >= 90) { reward("ok"); addXP(5, "Chép chính tả"); } else reward("bad");
-        $("#dr").innerHTML = `<div class="explain diff"><b>${c.score}%</b> — ${c.html}<br><span class="small muted">Xanh: bạn nghe đúng · Đỏ gạch: nghe sót/sai</span></div><button class="btn primary" id="dn" style="margin-top:10px">Câu tiếp →</button>`;
-        $("#dn").onclick = () => { i++; show(); }; };
-      $("#dk").onclick = chk; $("#dv").onkeydown = e => { if (e.key === "Enter") chk(); }; $("#dv").focus();
+      const x = pickBank(lv, true) || pickBank(lv, false), s = x.en; i++;
+      $("#dc").innerHTML = `<div class="card" style="max-width:640px"><div class="chip">Câu ${i} · ${BANK[lv].length.toLocaleString("vi-VN")} câu ở cấp này</div>
+      <div class="row" style="margin:12px 0"><button class="btn sm" id="p1">${ico("play",14)} Nghe</button><button class="btn sm" id="p2">${ico("play",14)} Nghe chậm</button></div>
+      <input type="text" id="dv" autocomplete="off" placeholder="Gõ lại câu bạn nghe được..."><div class="row" style="margin-top:10px"><button class="btn primary" id="dk">Kiểm tra</button><button class="btn" id="dsk">Bỏ qua</button></div><div id="dr"></div></div>`;
+      $("#p1").onclick = () => playReal(x); $("#p2").onclick = () => playReal(x, true); playReal(x);
+      const chk = () => { const c = compare(s, $("#dv").value); S.dict.n = (S.dict.n || 0) + 1;
+        if (c.score >= 90) { reward("ok"); addXP(5, "Chép chính tả"); } else { reward("bad"); save(); }
+        $("#dr").innerHTML = `<div class="explain diff"><b>${c.score}%</b> — ${c.html}<div class="vn" style="margin-top:4px">${esc(x.vn)}</div>${credit(x)}<span class="small muted">Xanh: nghe đúng · Đỏ gạch: nghe sót/sai</span></div><button class="btn primary" id="dn" style="margin-top:10px">Câu tiếp →</button>`;
+        $("#dn").onclick = show; };
+      $("#dk").onclick = chk; $("#dsk").onclick = show; $("#dv").onkeydown = e => { if (e.key === "Enter") chk(); }; $("#dv").focus();
     };
-    show();
+    show(); });
   }
 }
 
@@ -465,11 +506,23 @@ function speakPage(arg){
   if (arg && arg.startsWith("role-")) return roleplay(DIALOGUES.find(d => "role-" + d.id === arg));
   const tab = sessionStorage.stab || "sh", lv = +(sessionStorage.slv || S.level || 1);
   view.innerHTML = `<h1>Luyện nói</h1>
-  <div class="tabs">${[["sh","Shadowing (nói đuổi)"],["role","Hội thoại phân vai"],["free","Nói tự do / TOEIC Speaking"]].map(([k,t]) => `<button data-t="${k}" class="${tab===k?"on":""}">${t}</button>`).join("")}</div><div id="sb"></div>`;
+  <div class="tabs">${[["sh","Shadowing (nói đuổi)"],["real","Shadowing giọng người thật"],["role","Hội thoại phân vai"],["free","Nói tự do / TOEIC Speaking"]].map(([k,t]) => `<button data-t="${k}" class="${tab===k?"on":""}">${t}</button>`).join("")}</div><div id="sb"></div>`;
   $$(".tabs button").forEach(b => b.onclick = () => { sessionStorage.stab = b.dataset.t; speakPage(); });
   const sb = $("#sb");
   if (tab === "role") { sb.innerHTML = `<p class="muted">Chọn hội thoại, chọn vai. Máy sẽ nói vai kia, bạn nói vai của mình.</p><div class="grid">${DIALOGUES.map(d => `<a class="card tile" href="#/speak/role-${d.id}"><div class="chip small">${LEVELS[d.level]}</div><h3 style="margin-top:6px">${esc(d.title)}</h3><div class="sub">${esc(d.topic)}</div></a>`).join("")}</div>`; return; }
   const lvTabs = `<div class="tabs">${[1,2,3,4].map(l => `<button data-l="${l}" class="${l===lv?"on":""}">${LEVELS[l]}</button>`).join("")}</div>`;
+  if (tab === "real") {
+    sb.innerHTML = lvTabs + `<p class="muted small">Câu thật do người bản xứ đọc (Tatoeba). Nghe → bắt chước giọng → bấm micro nói lại.</p><div id="sc">Đang tải...</div>`;
+    $$("[data-l]", sb).forEach(b => b.onclick = () => { sessionStorage.slv = b.dataset.l; speakPage(); });
+    loadBank().then(() => { const show = () => { const x = pickBank(lv, true) || pickBank(lv, false);
+      $("#sc").innerHTML = `<div class="card" style="max-width:640px;margin:0 auto;text-align:center"><p style="font-size:22px;font-weight:700;margin:6px 0 4px">${esc(x.en)}</p><p class="vn">${esc(x.vn)}</p>
+      <div class="row" style="justify-content:center"><button class="btn sm" id="r1">${ico("play",14)} Nghe</button><button class="btn sm" id="r2">${ico("play",14)} Chậm</button></div><div id="mb"></div>${credit(x)}
+      <div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" id="nx">Câu khác →</button></div></div>`;
+      $("#r1").onclick = () => playReal(x); $("#r2").onclick = () => playReal(x, true); playReal(x);
+      $("#mb").append(micBlock(x.en, sc => { S.speak["real" + lv] = Math.max(S.speak["real" + lv] || 0, sc); if (sc >= 80) addXP(4, "Shadowing giọng thật"); else save(); }));
+      $("#nx").onclick = show; }; show(); });
+    return;
+  }
   if (tab === "sh") {
     const list = SHADOWING[lv].map(x => Array.isArray(x) ? x : [x, ""]); let i = +(sessionStorage["shi"+lv] || 0) % list.length;
     sb.innerHTML = lvTabs + `<p class="muted small">Shadowing: nghe câu mẫu, bắt chước y hệt ngữ điệu, rồi bấm micro nói lại. Đạt từ 80% là tốt.</p><div id="sc"></div>`;
@@ -575,8 +628,84 @@ function writePage(arg){
     };
     return;
   }
-  view.innerHTML = `<h1>Luyện viết</h1><p class="muted">Mỗi bài có đề, dàn ý và bài mẫu. Viết xong bấm "Nộp & chấm bài".</p>
+  const wt = sessionStorage.wtab || "essay";
+  const wtabs = `<div class="tabs">${[["essay","Bài viết có đề"],["build","Ghép câu (Việt → Anh)"],["trans","Dịch câu"]].map(([k,t]) => `<button data-wt="${k}" class="${wt===k?"on":""}">${t}</button>`).join("")}</div>`;
+  if (wt !== "essay") return sentencePractice(wt, wtabs);
+  view.innerHTML = `<h1>Luyện viết</h1>${wtabs}<p class="muted">Mỗi bài có đề, dàn ý và bài mẫu. Viết xong bấm "Nộp & chấm bài".</p>
   ${[1,2,3,4].map(l => `<h2 style="margin-top:16px">${LEVELS[l]}</h2><div class="grid">${WRITING.filter(w => w.level === l).map(w => `<a class="card tile" href="#/write/${w.id}"><div class="chip small">${esc(w.type)}</div><h3 style="margin-top:6px">${esc(w.title)}</h3><div class="sub">${S.write[w.id]?.done ? "Đã nộp" : S.write[w.id]?.text ? "Đang viết dở" : "Chưa làm"}</div></a>`).join("")}</div>`).join("")}`;
+  $$("[data-wt]").forEach(b => b.onclick = () => { sessionStorage.wtab = b.dataset.wt; writePage(); });
+}
+
+function sentencePractice(mode, wtabs){
+  const lv = +(sessionStorage.wlv || S.level || 1);
+  view.innerHTML = `<h1>Luyện viết</h1>${wtabs}<div class="tabs">${[1,2,3,4].map(l => `<button data-wl="${l}" class="${l===lv?"on":""}">${LEVELS[l]}</button>`).join("")}</div><div id="sp">Đang tải ngân hàng câu...</div>`;
+  $$("[data-wt]").forEach(b => b.onclick = () => { sessionStorage.wtab = b.dataset.wt; writePage(); });
+  $$("[data-wl]").forEach(b => b.onclick = () => { sessionStorage.wlv = b.dataset.wl; writePage(); });
+  loadBank().then(() => {
+    const show = () => {
+      let x; do { x = pickBank(lv, false); } while (mode === "build" && x.en.split(" ").length > 12);
+      const target = x.en;
+      if (mode === "build") {
+        const toks = target.split(" "); let picked = [];
+        const pool = shuffle(toks.map((t,k) => ({t,k})));
+        const draw = () => { $("#sp").innerHTML = `<div class="card" style="max-width:680px"><p class="muted small">Sắp xếp các từ thành câu tiếng Anh có nghĩa:</p><p style="font-size:20px;font-weight:700">${esc(x.vn)}</p>
+          <div class="card" style="min-height:58px;background:var(--soft)">${picked.map((p,k) => `<button class="btn sm" data-un="${k}">${esc(p.t)}</button>`).join(" ") || '<span class="muted small">Chạm vào từ bên dưới...</span>'}</div>
+          <div class="row" style="margin-top:10px">${pool.filter(p => !picked.includes(p)).map(p => `<button class="btn sm" data-pk="${p.k}">${esc(p.t)}</button>`).join("")}</div>
+          <div class="row" style="margin-top:12px"><button class="btn primary" id="ck" ${picked.length < toks.length ? "disabled" : ""}>Kiểm tra</button><button class="btn" id="sk">Câu khác</button></div><div id="rs"></div></div>`;
+          $$("[data-pk]").forEach(b => b.onclick = () => { picked.push(pool.find(p => p.k === +b.dataset.pk)); draw(); });
+          $$("[data-un]").forEach(b => b.onclick = () => { picked.splice(+b.dataset.un, 1); draw(); });
+          $("#sk").onclick = show;
+          $("#ck").onclick = () => { const ans = picked.map(p => p.t).join(" "), ok = norm(ans).join(" ") === norm(target).join(" ");
+            if (ok) { reward("ok"); addXP(4, "Ghép câu đúng"); } else reward("bad");
+            $("#rs").innerHTML = `<div class="explain">${ok ? "Chính xác!" : "Chưa đúng. Đáp án:"} <b>${esc(target)}</b>${credit(x)}</div><div class="row" style="margin-top:8px"><button class="btn sm" id="pl">${ico("play",14)} Nghe</button><button class="btn primary" id="nx">Câu tiếp →</button></div>`;
+            $("#pl").onclick = () => playReal(x); $("#nx").onclick = show; playReal(x); };
+        };
+        draw();
+      } else {
+        $("#sp").innerHTML = `<div class="card" style="max-width:680px"><p class="muted small">Dịch sang tiếng Anh:</p><p style="font-size:20px;font-weight:700">${esc(x.vn)}</p>
+          <textarea id="tr" style="min-height:90px" placeholder="Gõ câu tiếng Anh..."></textarea><div class="row" style="margin-top:10px"><button class="btn primary" id="ck">Kiểm tra</button><button class="btn" id="sk">Câu khác</button></div><div id="rs"></div></div>`;
+        $("#sk").onclick = show;
+        $("#ck").onclick = async () => { const v = $("#tr").value.trim(); if (!v) return; const c = compare(target, v);
+          $("#rs").innerHTML = `<div class="explain diff">Độ giống câu mẫu: <b>${c.score}%</b><br>Câu mẫu: <b>${esc(target)}</b>${credit(x)}<div class="small muted">Có nhiều cách dịch đúng – không cần giống 100%.</div></div><div id="ai"></div><div class="row" style="margin-top:8px"><button class="btn sm" id="pl">${ico("play",14)} Nghe</button><button class="btn primary" id="nx">Câu tiếp →</button></div>`;
+          $("#pl").onclick = () => playReal(x); $("#nx").onclick = show; addXP(c.score >= 70 ? 4 : 1, "Dịch câu"); if (c.score >= 70) reward("ok");
+          if (S.ai.key) { $("#ai").innerHTML = '<div class="explain">Trợ lý đang nhận xét...</div>'; const r = await askAI(`Câu tiếng Việt: "${x.vn}". Bản dịch của tôi: "${v}". Câu mẫu: "${target}". Bản dịch của tôi đúng chưa? Chỉ ra lỗi ngữ pháp/từ vựng (nếu có) và gợi ý câu tự nhiên hơn. Trả lời ngắn bằng tiếng Việt.`); const d = document.createElement("div"); d.className = "explain"; d.style.whiteSpace = "pre-wrap"; d.textContent = r; $("#ai").innerHTML = ""; $("#ai").append(d); } };
+      }
+    };
+    show();
+  });
+}
+
+/* ---------------- Luyện đề TOEIC ---------------- */
+function toeicPage(){
+  const tab = sessionStorage.ttab || "p5";
+  view.innerHTML = `<h1>Luyện đề TOEIC</h1><p class="muted">Câu hỏi soạn theo đúng dạng đề thi. Part 3–4 (hội thoại, bài nói) có trong mục <a href="#/listen">Nghe</a>.</p>
+  <div class="tabs">${[["p2","Part 2 – Hỏi đáp"],["p5","Part 5 – Điền câu"],["p6","Part 6 – Điền đoạn văn"],["p7","Part 7 – Đọc hiểu"]].map(([k,t]) => `<button data-t="${k}" class="${tab===k?"on":""}">${t}</button>`).join("")}</div><div id="tb"></div>`;
+  $$("[data-t]").forEach(b => b.onclick = () => { sessionStorage.ttab = b.dataset.t; toeicPage(); });
+  const tb = $("#tb");
+  const finish = (r, n, name) => { S.toeic = S.toeic || {}; S.toeic[name] = (S.toeic[name] || 0) + r; addXP(r * 3, name); if (r / n >= .8) reward("big", `${r}/${n} câu đúng!<small>${name}</small>`);
+    tb.innerHTML = `<div class="card"><div class="score">${r}/${n}</div><div class="row" style="justify-content:center"><button class="btn primary" id="ag">Làm tiếp</button></div></div>`; $("#ag").onclick = toeicPage; };
+  if (tab === "p5") { const qs = shuffle(TOEIC_P5).slice(0, 10); mcQuiz(qs, (r, n) => finish(r, n, "Part 5"), tb); }
+  else if (tab === "p2") {
+    const qs = shuffle(TOEIC_P2).slice(0, 8); let i = 0, right = 0;
+    const show = () => { if (i >= qs.length) return finish(right, qs.length, "Part 2");
+      const [q, opts, ans, why] = qs[i];
+      tb.innerHTML = `<div class="card" style="max-width:640px"><div class="chip">Câu ${i+1}/${qs.length}</div><p class="muted small" style="margin-top:8px">Nghe câu hỏi và 3 câu trả lời (A, B, C), chọn câu phù hợp nhất. Lời được ẩn như thi thật.</p>
+        <button class="btn yellow" id="pl">${ico("play",16)} Nghe</button><div style="margin-top:10px">${["A","B","C"].map((l,k) => `<button class="opt" data-k="${k}">(${l})</button>`).join("")}</div><div id="ex"></div></div>`;
+      const play = async () => { stopSay(); await say(q, {voice: 0, pitch: 1.1}); for (let k = 0; k < 3; k++) { await new Promise(r => setTimeout(r, 400)); await say(["A","B","C"][k] + ". " + opts[k], {voice: 1, pitch: .85}); } };
+      $("#pl").onclick = play; play();
+      $$(".opt", tb).forEach(b => b.onclick = () => { if ($("#nx")) return; const k = +b.dataset.k, ok = k === ans; stopSay();
+        b.classList.add(ok ? "right" : "wrong"); $$(".opt", tb)[ans].classList.add("right"); if (ok) { right++; reward("ok"); } else reward("bad");
+        $("#ex").innerHTML = `<div class="explain"><b>${esc(q)}</b><br>${opts.map((o,j) => `(${"ABC"[j]}) ${esc(o)}`).join("<br>")}<br><i>${esc(why)}</i></div><button class="btn primary" id="nx" style="margin-top:10px">Tiếp →</button>`;
+        $("#nx").onclick = () => { i++; show(); }; });
+    };
+    show();
+  } else {
+    const set = tab === "p6" ? TOEIC_P6 : TOEIC_P7, pi = +(sessionStorage[tab + "i"] || 0) % set.length, P = set[pi];
+    sessionStorage[tab + "i"] = pi + 1;
+    tb.innerHTML = `<div class="grid2"><div class="card"><div class="chip small">${esc(P.title)} · bài ${pi+1}/${set.length}</div><pre class="tpl" style="margin-top:10px;background:var(--surface);padding:0">${esc(P.text)}</pre></div><div id="qq"></div></div>`;
+    const items = P.q.map((q, k) => [tab === "p6" ? `Chỗ trống [${k+1}]` : q[0], q[1], q[2], q[3] || ""]);
+    mcQuiz(items, (r, n) => finish(r, n, tab === "p6" ? "Part 6" : "Part 7"), $("#qq"));
+  }
 }
 
 /* ---------------- Sách song ngữ ---------------- */
@@ -701,6 +830,7 @@ function settingsPage(){
     <p class="small">Tiến độ tự lưu trên thiết bị này. Để học tiếp trên máy khác: bấm <b>Tải file sao lưu</b> → gửi file sang máy kia (Zalo, Gmail, Drive) → mở web trên máy kia → <b>Khôi phục</b>.</p>
     <div class="row"><button class="btn primary" id="exp">Tải file sao lưu</button><label class="btn" style="margin:0">Khôi phục từ file<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
     <p class="small muted" style="margin-top:10px">Lần lưu gần nhất: ${S.updated ? new Date(S.updated).toLocaleString("vi-VN") : "chưa có"}</p>
+    <details style="margin-top:12px"><summary class="small">Nguồn dữ liệu & bản quyền</summary><p class="small muted">Câu ví dụ Anh – Việt và bản ghi âm: <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> (câu: CC BY 2.0 FR; giọng đọc: giấy phép ghi theo từng câu). Danh sách 3000 từ thông dụng: tài liệu "3000 từ tiếng Anh thông dụng nhất" của người học. Chủ đề TOEIC dựa theo "600 Essential Words for the TOEIC". Bài học, hội thoại, đề TOEIC và truyện ngắn do RoadTo900Toeic biên soạn.</p></details>
     <div class="row" style="margin-top:14px"><button class="btn bad sm" id="rs">Xóa toàn bộ tiến độ</button></div><div id="rsc"></div></div></div>`;
   $("#sv").onclick = () => { S.name = $("#nm").value.trim(); S.level = +$("#lv").value; S.wordsPerDay = Math.max(1, Math.min(60, +$("#wpd").value || 10)); S.rate = +$("#rt").value; S.sound = $("#snd").checked; save(); toast("Đã lưu!"); };
   $("#pt").onclick = () => placement(true);
@@ -743,10 +873,10 @@ function placement(again){
 }
 
 /* ---------------- Điều hướng ---------------- */
-const ROUTES = {home, vocab: vocabPage, daily: dailyPage, review: reviewPage, grammar: grammarPage, listen: listenPage, speak: speakPage, write: writePage, books: booksPage, bot: botPage, settings: settingsPage};
+const ROUTES = {home, vocab: vocabPage, daily: dailyPage, review: reviewPage, grammar: grammarPage, listen: listenPage, speak: speakPage, toeic: toeicPage, write: writePage, books: booksPage, bot: botPage, settings: settingsPage};
 function go(p){ location.hash = "#/" + p; }
 function route(){
-  stopSay(); playing = false;
+  stopSay(); playing = false; $$("body > .modal").forEach(m => m.remove());
   const [p, arg] = location.hash.replace(/^#\/?/, "").split("/");
   if (!S.level && p !== "settings") { renderNav(""); return placement(false); }
   const fn = ROUTES[p] || home; renderNav(ROUTES[p] ? (p === "daily" || p === "review" ? "vocab" : p) : "home");

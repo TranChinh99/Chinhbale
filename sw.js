@@ -1,7 +1,7 @@
 // Service worker: cho phép mở app khi không có mạng + bấm thông báo để mở app
-const V = "rt900-v1";
+const V = "rt900-v2";
 const FILES = ["./","index.html","style.css","app.js","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png",
-  "data/grammar.js","data/listening.js","data/speaking-writing.js","data/books.js",
+  "data/grammar.js","data/listening.js","data/speaking-writing.js","data/books.js","data/toeic.js","data/vocab-3000.txt",
   "data/vocab-basic.txt","data/vocab-toeic-a.txt","data/vocab-toeic-b.txt"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

@@ -3,7 +3,7 @@
 import fs from "node:fs";
 const cfg = JSON.parse(fs.readFileSync("notify-config.json", "utf8"));
 const words = [];
-for (const f of ["data/vocab-basic.txt", "data/vocab-toeic-a.txt", "data/vocab-toeic-b.txt"]) {
+for (const f of ["data/vocab-basic.txt", "data/vocab-toeic-a.txt", "data/vocab-toeic-b.txt", "data/vocab-3000.txt"]) {
   let level = 1;
   for (const line of fs.readFileSync(f, "utf8").split("\n")) {
     if (!line.trim()) continue;
@@ -12,7 +12,7 @@ for (const f of ["data/vocab-basic.txt", "data/vocab-toeic-a.txt", "data/vocab-t
     words.push({ w, ipa, pos, vn, ex, level });
   }
 }
-const list = words.filter(x => x.level >= cfg.level).concat(words.filter(x => x.level < cfg.level));
+const list = words.map((x, i) => ({ ...x, i })).sort((a, b) => ((a.level < cfg.level) - (b.level < cfg.level)) || (a.level - b.level) || (a.i - b.i));
 // Giờ Việt Nam (UTC+7)
 const now = new Date(Date.now() + 7 * 3600e3);
 const dayIndex = Math.max(0, Math.floor((now - new Date(cfg.startDate + "T00:00:00Z")) / 864e5));
