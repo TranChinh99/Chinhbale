@@ -3,7 +3,7 @@
 import fs from "node:fs";
 const cfg = JSON.parse(fs.readFileSync("notify-config.json", "utf8"));
 const words = [];
-for (const f of ["data/vocab-basic.txt", "data/vocab-toeic-a.txt", "data/vocab-toeic-b.txt", "data/vocab-3000.txt"]) {
+for (const f of ["data/vocab-basic.txt", "data/vocab-toeic-a.txt", "data/vocab-toeic-b.txt", "data/vocab-3000.txt", "data/vocab-part7.txt"]) {
   let level = 1;
   for (const line of fs.readFileSync(f, "utf8").split("\n")) {
     if (!line.trim()) continue;

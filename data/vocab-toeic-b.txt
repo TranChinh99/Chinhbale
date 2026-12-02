@@ -31,12 +31,14 @@ defect|/ˈdiːfekt/|n|khuyết điểm, lỗi|Every item is checked for defects.
 enhance|/ɪnˈhæns/|v|nâng cao|The new design enhances quality.|
 garment|/ˈɡɑːrmənt/|n|quần áo, hàng may mặc|Each garment is inspected by hand.|
 inspect|/ɪnˈspekt/|v|kiểm tra|Inspectors inspect the factory monthly.|
-perceive|/pərˈsiːv/|v|nhận thấy|Customers perceive our brand as reliable.|
+perceptive|/pərˈsɛptɪv/|adj|sâu sắc, nhạy bén||
 repel|/rɪˈpel/|v|đẩy lùi, chống|This fabric repels water.|
 take back|/teɪk bæk/|phr v|nhận lại, trả lại|The store will take back damaged goods.|
 throw out|/θroʊ aʊt/|phr v|vứt bỏ|Throw out any broken items.|
-uniform|/ˈjuːnɪfɔːrm/|adj|đồng đều|The color must be uniform.|
+uniformly|/ˈjunəˌfɔrmli/|adv|đồng đều||
 wrinkle|/ˈrɪŋkəl/|n|nếp nhăn|This shirt has no wrinkles.|
+perceive|/pərˈsiːv/|v|nhận thấy|Customers perceive our brand as reliable.|
+uniform|/ˈjuːnɪfɔːrm/|adj|đồng đều|The color must be uniform.|
 #t29|4|Phát triển sản phẩm|Product Development
 anxious|/ˈæŋkʃəs/|adj|lo lắng; nóng lòng|We are anxious to see the results.|
 ascertain|/ˌæsərˈteɪn/|v|xác định chắc chắn|We must ascertain what customers want.|
@@ -67,7 +69,7 @@ subject to|/ˈsʌbdʒekt tuː/|phr|tùy thuộc vào|Prices are subject to chang
 appeal|/əˈpiːl/|v/n|hấp dẫn|The menu appeals to young people.|
 arrive|/əˈraɪv/|v|đến|Please arrive before 7 p.m.|
 compromise|/ˈkɑːmprəmaɪz/|n/v|thỏa hiệp|We reached a compromise on where to eat.|
-daring|/ˈderɪŋ/|adj|táo bạo|The chef created a daring new dish.|
+daringly||adv|táo bạo||
 familiar|/fəˈmɪljər/|adj|quen thuộc|Are you familiar with this area?|
 guide|/ɡaɪd/|n|sách hướng dẫn|The restaurant is listed in the city guide.|
 majority|/məˈdʒɔːrəti/|n|đa số|The majority voted for Italian food.|
@@ -76,6 +78,7 @@ rely|/rɪˈlaɪ/|v|dựa vào|We rely on online reviews.|
 secure|/sɪˈkjʊr/|v|đảm bảo có được|We secured a table for ten.|
 subjective|/səbˈdʒektɪv/|adj|chủ quan|Taste is subjective.|
 suggestion|/səɡˈdʒestʃən/|n|gợi ý|Do you have any suggestions?|
+daring|/ˈderɪŋ/|adj|táo bạo|The chef created a daring new dish.|
 #t32|4|Ăn ngoài|Eating Out
 basic|/ˈbeɪsɪk/|adj|cơ bản|The menu offers basic meals.|
 complete|/kəmˈpliːt/|v/adj|hoàn thành; đầy đủ|The meal was complete with dessert.|
@@ -91,7 +94,7 @@ randomly|/ˈrændəmli/|adv|ngẫu nhiên|Winners are chosen randomly.|
 remind|/rɪˈmaɪnd/|v|nhắc nhở|Remind me to book a table.|
 #t33|4|Đặt cơm trưa|Ordering Lunch
 burden|/ˈbɜːrdən/|n|gánh nặng|Ordering lunch for 30 people is a burden.|
-common|/ˈkɑːmən/|adj|phổ biến; chung|Sandwiches are a common lunch.|
+commonly|/ˈkɑmənli/|adv|thường, phổ biến||
 delivery|/dɪˈlɪvəri/|n|sự giao hàng|Delivery takes 30 minutes.|
 elegance|/ˈelɪɡəns/|n|sự thanh lịch|The dining room has great elegance.|
 fall to|/fɔːl tuː/|phr v|thuộc về (trách nhiệm)|The task fell to the new assistant.|
@@ -102,6 +105,7 @@ multiple|/ˈmʌltɪpəl/|adj|nhiều|We placed multiple orders.|
 narrow|/ˈnæroʊ/|v|thu hẹp|Let's narrow our choices to two.|
 pick up|/pɪk ʌp/|phr v|lấy, đón|I'll pick up lunch at noon.|
 settle|/ˈsetəl/|v|giải quyết, thanh toán|Let's settle the bill.|
+common|/ˈkɑːmən/|adj|phổ biến; chung|Sandwiches are a common lunch.|
 #t34|4|Nghề đầu bếp|Cooking as a Career
 accustom to|/əˈkʌstəm tuː/|phr v|làm quen với|Chefs become accustomed to long hours.|
 apprentice|/əˈprentɪs/|n|người học việc|He worked as an apprentice chef.|
@@ -119,15 +123,18 @@ theme|/θiːm/|n|chủ đề|The dinner has an Asian theme.|
 assist|/əˈsɪst/|v|hỗ trợ|Volunteers assist with the event.|
 coordinate|/koʊˈɔːrdɪneɪt/|v|điều phối|She coordinates all company events.|
 dimension|/daɪˈmenʃən/|n|kích thước|What are the dimensions of the hall?|
-element|/ˈelɪmənt/|n|yếu tố|Music is an important element of the party.|
-guest|/ɡest/|n|khách mời|We invited 150 guests.|
-host|/hoʊst/|v/n|tổ chức; chủ nhà|The company hosted a dinner.|
+exact|/ɪɡˈzækt/|adj|chính xác|I need the exact address so that I may go there.|Tôi cần một địa chỉ chính xác để có thể tới đó.
+general|/ˈdʒenərəl/|adj|chung, tổng quát|General admission tickets are $20.|
+ideally|/aɪˈdili/|adv|lý tưởng nhất là||
+lead time|/ˈliːd ˌtaɪm/|n|thời gian chuẩn bị/chờ||
 plan|/plæn/|v/n|lên kế hoạch|We planned the event for months.|
 proximity|/prɑːkˈsɪməti/|n|sự gần gũi|The hotel's proximity to the airport is convenient.|
 regulate|/ˈreɡjəleɪt/|v|điều chỉnh, quản lý|The city regulates noise at events.|
 site|/saɪt/|n|địa điểm|The site has parking for 200 cars.|
 stage|/steɪdʒ/|n/v|sân khấu; tổ chức|They staged a concert in the park.|
-general|/ˈdʒenərəl/|adj|chung, tổng quát|General admission tickets are $20.|
+element|/ˈelɪmənt/|n|yếu tố|Music is an important element of the party.|
+guest|/ɡest/|n|khách mời|We invited 150 guests.|
+host|/hoʊst/|v/n|tổ chức; chủ nhà|The company hosted a dinner.|
 #t36|4|Du lịch chung|General Travel
 agent|/ˈeɪdʒənt/|n|đại lý|Ask your travel agent.|
 announcement|/əˈnaʊnsmənt/|n|thông báo|Listen to the announcement.|
@@ -136,23 +143,26 @@ blanket|/ˈblæŋkɪt/|n|chăn|May I have a blanket?|
 board|/bɔːrd/|v|lên (tàu, máy bay)|Passengers may now board.|
 claim|/kleɪm/|v/n|nhận (hành lý); yêu cầu|Claim your bags at carousel 3.|
 delay|/dɪˈleɪ/|n/v|sự trì hoãn|The flight has a two-hour delay.|
+depart|/dɪˈpɑːrt/|v|khởi hành|The bus departs at 6.|
 embarkation|/ˌembɑːrˈkeɪʃən/|n|sự lên tàu|Embarkation begins at 8 a.m.|
 itinerary|/aɪˈtɪnəreri/|n|lịch trình|Here is your travel itinerary.|
 prohibit|/proʊˈhɪbɪt/|v|cấm|Smoking is prohibited on the plane.|
 valid|/ˈvælɪd/|adj|có hiệu lực|Your passport must be valid.|
-depart|/dɪˈpɑːrt/|v|khởi hành|The bus departs at 6.|
 #t37|4|Hàng không|Airlines
 deal with|/diːl wɪð/|phr v|xử lý|Staff deal with lost luggage.|
 destination|/ˌdestɪˈneɪʃən/|n|điểm đến|Bali is a popular destination.|
 distinguish|/dɪˈstɪŋɡwɪʃ/|v|phân biệt|It's hard to distinguish the two bags.|
+economize|/ɪˈkɑnəˌmaɪz/|v|tiết kiệm||
 equivalent|/ɪˈkwɪvələnt/|adj/n|tương đương|The fare is equivalent to $200.|
 excursion|/ɪkˈskɜːrʒən/|n|chuyến tham quan|We took an excursion to the islands.|
-expensive|/ɪkˈspensɪv/|adj|đắt|First class is expensive.|
+expense|/ɪkˈspɛns/|n|chi phí|I'm sorry to put you to such great expense.|Tôi rất tiếc vì đã để bạn tốn nhiều tiền.
 extend|/ɪkˈstend/|v|kéo dài, gia hạn|We extended our trip by two days.|
 prospective|/prəˈspektɪv/|adj|tiềm năng|Prospective passengers can book online.|
 situation|/ˌsɪtʃuˈeɪʃən/|n|tình huống|The airline handled the situation well.|
-substantial|/səbˈstænʃəl/|adj|đáng kể|There was a substantial delay.|
+substantially|/səbˈstænʃəli/|adv|đáng kể||
 system|/ˈsɪstəm/|n|hệ thống|The booking system is down.|
+expensive|/ɪkˈspensɪv/|adj|đắt|First class is expensive.|
+substantial|/səbˈstænʃəl/|adj|đáng kể|There was a substantial delay.|
 travel|/ˈtrævəl/|n/v|du lịch, đi lại|Business travel is common.|
 #t38|4|Tàu hỏa|Trains
 comprehensive|/ˌkɑːmprɪˈhensɪv/|adj|toàn diện|The guide is comprehensive.|
@@ -188,13 +198,14 @@ contact|/ˈkɑːntækt/|v/n|liên hệ|Contact us for more information.|
 disappoint|/ˌdɪsəˈpɔɪnt/|v|làm thất vọng|The small car disappointed us.|
 intend|/ɪnˈtend/|v|dự định|We intend to drive to Da Lat.|
 license|/ˈlaɪsəns/|n|giấy phép|Show your driver's license.|
-nervous|/ˈnɜːrvəs/|adj|lo lắng|He is nervous about driving abroad.|
+nervously|/ˈnɝvəsli/|adv|lo lắng, bồn chồn|Tom entered the room nervously.|Tom bước vào phòng một cách ngại ngùng.
 optional|/ˈɑːpʃənəl/|adj|không bắt buộc|Insurance is optional.|
 tempt|/tempt/|v|cám dỗ|The low price tempted me.|
 thrill|/θrɪl/|n|sự hồi hộp|Driving a sports car is a thrill.|
 tier|/tɪr/|n|bậc, tầng|There are three price tiers.|
+nervous|/ˈnɜːrvəs/|adj|lo lắng|He is nervous about driving abroad.|
 #t41|4|Phim ảnh|Movies
-attain|/əˈteɪn/|v|đạt được|The film attained great success.|
+attainment|/əˈteɪnmənt/|n|sự đạt được, thành tựu||
 combine|/kəmˈbaɪn/|v|kết hợp|The movie combines action and comedy.|
 continue|/kənˈtɪnjuː/|v|tiếp tục|The story continues in part two.|
 description|/dɪˈskrɪpʃən/|n|sự mô tả|Read the film description.|
@@ -203,9 +214,11 @@ entertainment|/ˌentərˈteɪnmənt/|n|sự giải trí|Movies are popular enter
 influence|/ˈɪnfluəns/|n/v|ảnh hưởng|Reviews influence what we watch.|
 range|/reɪndʒ/|n|phạm vi|The cinema shows a wide range of films.|
 release|/rɪˈliːs/|v/n|phát hành|The film will be released in May.|
-represent|/ˌreprɪˈzent/|v|đại diện, thể hiện|The hero represents hope.|
+representation|/ˌrɛprəzɛnˈteɪʃən/|n|sự thể hiện, đại diện||
 separately|/ˈsepərətli/|adv|riêng biệt|Tickets are sold separately.|
 successive|/səkˈsesɪv/|adj|liên tiếp|It won three successive awards.|
+attain|/əˈteɪn/|v|đạt được|The film attained great success.|
+represent|/ˌreprɪˈzent/|v|đại diện, thể hiện|The hero represents hope.|
 #t42|4|Sân khấu|Theater
 action|/ˈækʃən/|n|hành động|The action takes place in Paris.|
 approach|/əˈproʊtʃ/|n/v|cách tiếp cận; đến gần|The director has a fresh approach.|
@@ -221,7 +234,7 @@ review|/rɪˈvjuː/|n|bài đánh giá|The play got great reviews.|
 sell out|/sel aʊt/|phr v|bán hết|Tickets sold out in an hour.|
 #t43|4|Âm nhạc|Music
 available|/əˈveɪləbəl/|adj|có sẵn|Tickets are available online.|
-broad|/brɔːd/|adj|rộng|She has a broad taste in music.|
+broaden|/ˈbrɔdən/|v|mở rộng|She suggested reading more books to broaden the mind.|Cô ấy đã gợi ý đọc thêm sách để mở mang đầu óc.
 category|/ˈkætəɡɔːri/|n|hạng mục|Which category does jazz belong to?|
 disparate|/ˈdɪspərət/|adj|khác biệt hẳn|The album mixes disparate styles.|
 divide|/dɪˈvaɪd/|v|chia|The concert is divided into two parts.|
@@ -232,6 +245,7 @@ reason|/ˈriːzən/|n|lý do|What's the reason for the delay?|
 relaxation|/ˌriːlækˈseɪʃən/|n|sự thư giãn|I listen to music for relaxation.|
 taste|/teɪst/|n|sở thích, gu|We have similar taste in music.|
 urge|/ɜːrdʒ/|n/v|sự thôi thúc; thúc giục|I felt an urge to dance.|
+broad|/brɔːd/|adj|rộng|She has a broad taste in music.|
 #t44|4|Bảo tàng|Museums
 acquire|/əˈkwaɪər/|v|có được, mua lại|The museum acquired a rare painting.|
 admire|/ədˈmaɪər/|v|ngưỡng mộ|Visitors admire the old statues.|
@@ -248,9 +262,9 @@ spectrum|/ˈspektrəm/|n|phạm vi, dải|It covers a broad spectrum of styles.|
 #t45|4|Truyền thông|Media
 assignment|/əˈsaɪnmənt/|n|nhiệm vụ|The reporter got a new assignment.|
 choose|/tʃuːz/|v|chọn|Choose a news source you trust.|
-constant|/ˈkɑːnstənt/|adj|liên tục|There is constant news coverage.|
+constantly|/ˈkɑnstəntli/|adv|liên tục|The number of sentences in this database is constantly increasing.|Số lượng câu trong cơ sở dữ liệu này đang liên tục tăng.
 constitute|/ˈkɑːnstɪtuːt/|v|cấu thành|Ads constitute half the newspaper.|
-decisive|/dɪˈsaɪsɪv/|adj|quyết định|It was a decisive moment.|
+decision|/dɪˈsɪʒən/|n|quyết định|Let's discuss it together before reaching a decision.|Chúng ta hãy cùng nhau thảo luận trước khi đưa ra quyết định.
 disseminate|/dɪˈsemɪneɪt/|v|phổ biến, lan truyền|The media disseminate information quickly.|
 impact|/ˈɪmpækt/|n|tác động|Social media has a big impact.|
 in-depth|/ˌɪn ˈdepθ/|adj|chuyên sâu|Read our in-depth report.|
@@ -258,8 +272,10 @@ investigate|/ɪnˈvestɪɡeɪt/|v|điều tra|Journalists investigated the story
 link|/lɪŋk/|n/v|liên kết|Click the link to read more.|
 subscribe|/səbˈskraɪb/|v|đăng ký (theo dõi)|I subscribe to a business magazine.|
 thorough|/ˈθɜːroʊ/|adj|kỹ lưỡng|They did a thorough investigation.|
+constant|/ˈkɑːnstənt/|adj|liên tục|There is constant news coverage.|
+decisive|/dɪˈsaɪsɪv/|adj|quyết định|It was a decisive moment.|
 #t46|4|Phòng khám|Doctor's Office
-annual|/ˈænjuəl/|adj|hằng năm|Get an annual checkup.|
+annually|/ænjuəli/|adv|hằng năm||
 appointment|/əˈpɔɪntmənt/|n|cuộc hẹn|I have a doctor's appointment at 3.|
 assess|/əˈses/|v|đánh giá|The doctor assessed my health.|
 diagnose|/ˌdaɪəɡˈnoʊs/|v|chẩn đoán|She was diagnosed with the flu.|
@@ -268,9 +284,10 @@ instrument|/ˈɪnstrəmənt/|n|dụng cụ|Doctors clean their instruments caref
 manage|/ˈmænɪdʒ/|v|quản lý, xoay xở|Exercise helps manage stress.|
 prevent|/prɪˈvent/|v|ngăn ngừa|Wash your hands to prevent illness.|
 recommendation|/ˌrekəmenˈdeɪʃən/|n|lời khuyên|Follow the doctor's recommendations.|
-record|/ˈrekərd/|n|hồ sơ|Your medical records are private.|
 refer|/rɪˈfɜːr/|v|giới thiệu, chuyển đến|The doctor referred me to a specialist.|
 serious|/ˈsɪriəs/|adj|nghiêm trọng|It's nothing serious.|
+annual|/ˈænjuəl/|adj|hằng năm|Get an annual checkup.|
+record|/ˈrekərd/|n|hồ sơ|Your medical records are private.|
 #t47|4|Nha khoa|Dentist's Office
 aware|/əˈwer/|adj|nhận thức|Be aware of the risks of sugar.|
 catch up|/kætʃ ʌp/|phr v|bắt kịp|I need to catch up on my checkups.|
@@ -299,16 +316,18 @@ salary|/ˈsæləri/|n|lương|The cost is deducted from your salary.|
 suit|/suːt/|v|phù hợp|Choose a plan that suits you.|
 #t49|4|Bệnh viện|Hospitals
 admit|/ədˈmɪt/|v|nhập viện; thừa nhận|He was admitted to the hospital.|
-authorization|/ˌɔːθərəˈzeɪʃən/|n|sự cho phép|You need authorization for surgery.|
+authorize|/ɔθərˌaɪz/|v|ủy quyền, cho phép||
 designate|/ˈdezɪɡneɪt/|v|chỉ định|This area is designated for visitors.|
-escort|/ɪˈskɔːrt/|v|hộ tống|A nurse will escort you to your room.|
 identify|/aɪˈdentɪfaɪ/|v|xác định|Please identify yourself at the desk.|
 mission|/ˈmɪʃən/|n|sứ mệnh|Our mission is to care for patients.|
-permit|/pərˈmɪt/|v|cho phép|Visitors are permitted until 8 p.m.|
 pertinent|/ˈpɜːrtɪnənt/|adj|thích hợp, liên quan|Bring all pertinent documents.|
 procedure|/prəˈsiːdʒər/|n|thủ tục|The procedure takes one hour.|
 result|/rɪˈzʌlt/|n|kết quả|Test results will be ready tomorrow.|
 statement|/ˈsteɪtmənt/|n|bản kê|You will receive a billing statement.|
+usually|/ˈjuʒəwəli/|adv|thường xuyên|I usually take a shower in the evening.|Tôi thường tắm vào buổi tối.
+authorization|/ˌɔːθərəˈzeɪʃən/|n|sự cho phép|You need authorization for surgery.|
+escort|/ɪˈskɔːrt/|v|hộ tống|A nurse will escort you to your room.|
+permit|/pərˈmɪt/|v|cho phép|Visitors are permitted until 8 p.m.|
 usual|/ˈjuːʒuəl/|adj|thông thường|Visiting hours are as usual.|
 #t50|4|Nhà thuốc|Pharmacy
 consult|/kənˈsʌlt/|v|hỏi ý kiến|Consult your pharmacist.|

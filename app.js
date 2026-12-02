@@ -28,7 +28,7 @@ try { navigator.storage?.persist?.(); } catch(e){}
 /* ---------------- Từ vựng ---------------- */
 let TOPICS = [], WORDS = {}, WLIST = [];
 async function loadVocab(){
-  const files = ["data/vocab-basic.txt","data/vocab-toeic-a.txt","data/vocab-toeic-b.txt","data/vocab-3000.txt"];
+  const files = ["data/vocab-basic.txt","data/vocab-toeic-a.txt","data/vocab-toeic-b.txt","data/vocab-3000.txt","data/vocab-part7.txt"];
   const texts = await Promise.all(files.map(f => fetch(f).then(r => r.text())));
   let cur = null;
   for (const t of texts) for (const raw of t.split("\n")) {
@@ -219,9 +219,9 @@ grammar:'<path d="M5 3h10l4 4v14H5z"/><path d="M8 11h8M8 15h8M8 7h4" stroke="var
 speak:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4" fill="none" stroke="currentColor" stroke-width="2"/>',write:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',
 books:'<path d="M3 5c3-1 6-1 9 1v15c-3-2-6-2-9-1zM21 5c-3-1-6-1-9 1v15c3-2 6-2 9-1z"/>',bot:'<rect x="4" y="7" width="16" height="12" rx="4"/><circle cx="9" cy="13" r="1.6" fill="var(--surface)"/><circle cx="15" cy="13" r="1.6" fill="var(--surface)"/><path d="M12 3v4" stroke="currentColor" stroke-width="2"/>',
 settings:'<circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3" stroke="currentColor" stroke-width="2.4"/>',
-play:'<path d="M7 4l13 8-13 8z"/>',toeic:'<path d="M4 3h16v18H4z"/><path d="M7 8l2 2 4-4M7 15h10" fill="none" stroke="var(--surface)" stroke-width="2"/>',mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4" fill="none" stroke="currentColor" stroke-width="2"/>'};
+play:'<path d="M7 4l13 8-13 8z"/>',road:'<path d="M9 2h6l5 20H4z"/><path d="M12 5v3M12 11v3M12 17v3" stroke="var(--lane)" stroke-width="2"/>',toeic:'<path d="M4 3h16v18H4z"/><path d="M7 8l2 2 4-4M7 15h10" fill="none" stroke="var(--surface)" stroke-width="2"/>',mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4" fill="none" stroke="currentColor" stroke-width="2"/>'};
 const ico = (k, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="currentColor" aria-hidden="true">${I[k]}</svg>`;
-const NAV = [["home","Trang chủ",""],["vocab","Từ vựng",""],["grammar","Ngữ pháp",""],["listen","Nghe",""],["speak","Nói",""],["toeic","Luyện đề TOEIC","more"],["write","Viết","more"],["books","Sách song ngữ","more"],["bot","Trợ lý",""],["settings","Cài đặt","more"]];
+const NAV = [["home","Trang chủ",""],["roadmap","Lộ trình","more"],["vocab","Từ vựng",""],["grammar","Ngữ pháp",""],["listen","Nghe",""],["speak","Nói",""],["toeic","Luyện đề TOEIC","more"],["write","Viết","more"],["books","Sách song ngữ","more"],["bot","Trợ lý",""],["settings","Cài đặt","more"]];
 function renderNav(cur){
   $("#nav").innerHTML = `<div class="brand">RoadTo<span>900</span>Toeic</div>` + NAV.map(([k,t,c]) => `<a href="#/${k}" class="${c} ${cur===k?"on":""}">${ico(k,22)}<span>${t}</span></a>`).join("");
 }
@@ -259,6 +259,8 @@ function home(){
       <div class="stat"><b>${due}</b><span>từ cần ôn hôm nay</span></div>
     </div>
   </section>
+  ${(() => { const all = ROADMAP.flatMap(r => r.steps), done = all.filter(x => S.road?.[x.id]).length, cur = ROADMAP.find(r => r.steps.some(x => !S.road?.[x.id])) || ROADMAP[ROADMAP.length-1];
+    return `<a class="card tile" href="#/roadmap" style="margin-top:16px;display:block"><h3>Lộ trình của bạn: ${esc(cur.stage)}</h3><div class="sub">Hoàn thành ${done}/${all.length} bước · ${esc(cur.goal)}</div><div class="bar"><i style="width:${done/all.length*100}%"></i></div></a>`; })()}
   <h2 style="margin-top:22px">Nhiệm vụ hôm nay</h2>
   <div class="grid">
     <a class="card tile" href="#/daily"><h3>Học ${dw.length} từ mới</h3><div class="sub">Đã học ${doneToday}/${dw.length} · đổi số lượng trong Cài đặt</div><div class="bar"><i style="width:${dw.length?doneToday/dw.length*100:0}%"></i></div></a>
@@ -360,7 +362,7 @@ function vocabPage(arg){
   view.innerHTML = `<h1>Từ vựng</h1><p class="muted">${WLIST.length} từ chia theo 4 cấp độ: từ giao tiếp cơ bản, 600 từ TOEIC theo 50 chủ đề, và 3000 từ thông dụng nhất. Bấm "Ví dụ" để xem câu thật có bản dịch.</p>
   <input type="text" id="q" placeholder="Tra từ: gõ tiếng Anh hoặc tiếng Việt..." style="margin-bottom:10px"><div id="qr"></div>
   <div class="tabs">${[1,2,3,4].map(l => `<button data-l="${l}" class="${l===lv?"on":""}">${LEVELS[l]}</button>`).join("")}</div>
-  ${[["Chủ đề giao tiếp & TOEIC", t => t.id[0] !== "o"], ["Từ thông dụng nhất (Oxford 3000, sắp theo độ phổ biến)", t => t.id[0] === "o"]].map(([h, f]) => `<h2 style="margin-top:14px">${h}</h2>
+  ${[["Chủ đề giao tiếp & 600 từ TOEIC", t => t.id[0] === "b" || t.id[0] === "t"], ["Từ thông dụng nhất (Oxford 3000, sắp theo độ phổ biến)", t => t.id[0] === "o"], ["Từ vựng TOEIC Part 7 (A → Z, từ tài liệu của bạn)", t => t.id[0] === "p"]].filter(([h, f]) => TOPICS.some(t => t.level === lv && f(t))).map(([h, f]) => `<h2 style="margin-top:14px">${h}</h2>
   <div class="grid">${TOPICS.filter(t => t.level === lv && f(t)).map(t => { const n = t.words.filter(o => S.words[o.id]?.b >= 1).length;
     return `<a class="card tile" href="#/vocab/${t.id}"><h3>${esc(t.vn)}</h3><div class="sub">${esc(t.en)} · ${n}/${t.words.length}</div><div class="bar"><i style="width:${n/t.words.length*100}%"></i></div></a>`; }).join("")}</div>`).join("")}`;
   $$(".tabs button").forEach(b => b.onclick = () => { sessionStorage.vlv = b.dataset.l; vocabPage(); });
@@ -407,6 +409,7 @@ function grammarPage(arg){
     view.innerHTML = `<div class="topbar"><a class="btn sm" href="#/grammar">← Danh sách</a><span class="chip">${LEVELS[g.level]}</span></div>
     <h1>${esc(g.title)}</h1><div class="grid2"><div class="card"><div class="scroll">${g.theory}</div><div class="formula" style="margin-top:10px">${esc(g.formula)}</div></div>
     <div class="card"><h3>Ví dụ</h3>${g.examples.map(([e,v]) => `<div class="line"><div style="flex:1"><b>${esc(e)}</b><div class="vn">${esc(v)}</div></div>${speakBtn(e)}</div>`).join("")}
+    ${window.GRAMMAR_REFS?.[g.id] ? `<p class="small"><b>Học thêm trong tài liệu của bạn:</b> ${esc(GRAMMAR_REFS[g.id])}</p>` : ""}
     <p class="small muted">Chưa hiểu? <a href="#/bot" data-ask="Giải thích thêm cho tôi về: ${esc(g.title)}, kèm 5 ví dụ đơn giản">Hỏi Trợ lý</a></p></div></div>
     <h2 style="margin-top:20px">Bài tập</h2><div id="qz"></div>`;
     mcQuiz(g.quiz, (r, n) => {
@@ -763,6 +766,16 @@ function mockTest(tb){
   };
 }
 
+/* ---------------- Lộ trình học ---------------- */
+function roadmapPage(){
+  S.road = S.road || {};
+  view.innerHTML = `<h1>Lộ trình tới TOEIC 900</h1><p class="muted">Xây dựng từ "Tổng hợp tài liệu học tập" của bạn. Mỗi bước có việc làm trong app và tài liệu tương ứng trong thư mục <b>Tài liệu học tập</b> trên máy tính. Đánh dấu khi hoàn thành.</p>
+  ${ROADMAP.map(r => { const d = r.steps.filter(x => S.road[x.id]).length; return `<div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(r.stage)}</h2><span class="chip">${esc(r.weeks)} · ${d}/${r.steps.length}</span></div>
+    <p class="muted small">Mục tiêu: ${esc(r.goal)}</p><div class="bar"><i style="width:${d/r.steps.length*100}%"></i></div>
+    ${r.steps.map(x => `<div class="line"><input type="checkbox" data-rd="${x.id}" ${S.road[x.id] ? "checked" : ""} style="width:22px;height:22px;flex:0 0 22px;margin-top:2px" aria-label="Hoàn thành"><div style="flex:1"><a href="${x.link}"><b>${esc(x.text)}</b></a>${x.book !== "—" ? `<div class="small muted">Tài liệu của bạn: ${esc(x.book)}</div>` : ""}</div></div>`).join("")}</div>`; }).join("")}`;
+  $$("[data-rd]").forEach(c => c.onchange = () => { S.road[c.dataset.rd] = c.checked; save(); if (c.checked) { addXP(20, "Hoàn thành một bước lộ trình"); reward("big", "Thêm một bước!<small>Kiên trì là chìa khóa tới 900</small>"); } roadmapPage(); });
+}
+
 /* ---------------- Sách song ngữ ---------------- */
 function booksPage(arg){
   if (arg) {
@@ -928,7 +941,7 @@ function placement(again){
 }
 
 /* ---------------- Điều hướng ---------------- */
-const ROUTES = {home, vocab: vocabPage, daily: dailyPage, review: reviewPage, grammar: grammarPage, listen: listenPage, speak: speakPage, toeic: toeicPage, write: writePage, books: booksPage, bot: botPage, settings: settingsPage};
+const ROUTES = {home, vocab: vocabPage, daily: dailyPage, review: reviewPage, grammar: grammarPage, listen: listenPage, speak: speakPage, toeic: toeicPage, roadmap: roadmapPage, write: writePage, books: booksPage, bot: botPage, settings: settingsPage};
 function go(p){ location.hash = "#/" + p; }
 function route(){
   stopSay(); playing = false; $$("body > .modal").forEach(m => m.remove());
