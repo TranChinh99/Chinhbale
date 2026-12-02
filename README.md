@@ -2,7 +2,7 @@
 
 Web app học tiếng Anh từ **mất gốc** đến **TOEIC 900**, dùng được trên máy tính và điện thoại, hoàn toàn miễn phí.
 
-**Mở web:** https://tranchinh99.github.io/chinhbale/
+**Mở web:** https://tranchinh99.github.io/Chinhbale/
 
 ## Có gì bên trong
 | Phần | Nội dung |

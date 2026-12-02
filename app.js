@@ -1,6 +1,6 @@
 /* RoadTo900Toeic — ứng dụng học tiếng Anh (chạy hoàn toàn trên trình duyệt, miễn phí) */
 {
-const APP_URL = "https://tranchinh99.github.io/chinhbale/";
+const APP_URL = "https://tranchinh99.github.io/Chinhbale/";
 const NTFY_TOPIC = "rt900-7q4m2x-k9vd";   // kênh nhận từ vựng trên app ntfy (xem notify-config.json)
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
