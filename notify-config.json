@@ -1,0 +1,8 @@
+{
+  "_ghi_chu": "Cấu hình gửi từ vựng tới app ntfy trên điện thoại. wordsPerDay = số từ mỗi ngày (chia đều cho các lần gửi). level = cấp bắt đầu (1 Mất gốc, 2 Sơ cấp, 3 TOEIC 450-650, 4 TOEIC 650-900). startDate = ngày bắt đầu (YYYY-MM-DD).",
+  "topic": "rt900-7q4m2x-k9vd",
+  "wordsPerDay": 10,
+  "level": 1,
+  "startDate": "2026-12-03",
+  "appUrl": "https://tranchinh99.github.io/chinhbale/#/daily"
+}

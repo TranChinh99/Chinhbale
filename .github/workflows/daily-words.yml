@@ -1,0 +1,25 @@
+# Gửi từ vựng tới điện thoại qua app ntfy: 7:30, 12:00, 20:30 giờ Việt Nam (GitHub có thể trễ vài phút)
+name: Gửi từ vựng hằng ngày
+on:
+  schedule:
+    - cron: "30 0 * * *"
+    - cron: "0 5 * * *"
+    - cron: "30 13 * * *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Lượt gửi (0 sáng, 1 trưa, 2 tối) – để trống sẽ tự tính"
+        required: false
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/send-words.mjs
+        env:
+          SLOT: ${{ github.event.inputs.slot }}
