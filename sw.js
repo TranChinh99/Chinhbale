@@ -1,7 +1,7 @@
 // Service worker: cho phép mở app khi không có mạng + bấm thông báo để mở app
-const V = "rt900-v4";
+const V = "rt900-v5";
 const FILES = ["./","index.html","style.css","app.js","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png",
-  "data/grammar.js","data/listening.js","data/speaking-writing.js","data/books.js","data/toeic.js","data/toeic2.js","data/toeic3.js","data/grammar2.js","data/grammar3.js","data/roadmap.js","data/vocab-part7.txt","data/vocab-3000.txt",
+  "data/grammar.js","data/listening.js","data/speaking-writing.js","data/books.js","data/toeic.js","data/toeic2.js","data/toeic3.js","data/grammar2.js","data/grammar3.js","data/grammar-ex1.js","data/grammar-ex2.js","data/grammar-ex3.js","data/grammar-ex4.js","data/grammar-ex5.js","data/writing-samples.js","data/roadmap.js","data/vocab-part7.txt","data/vocab-3000.txt",
   "data/vocab-basic.txt","data/vocab-toeic-a.txt","data/vocab-toeic-b.txt"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

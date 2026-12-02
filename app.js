@@ -406,23 +406,28 @@ function mcQuiz(items, onEnd, holder){
 function grammarPage(arg){
   if (arg) {
     const g = GRAMMAR.find(x => x.id === arg); if (!g) return go("grammar");
+    const allQ = g.quiz.concat(window.GRAMMAR_EX?.[g.id] || []);
     view.innerHTML = `<div class="topbar"><a class="btn sm" href="#/grammar">← Danh sách</a><span class="chip">${LEVELS[g.level]}</span></div>
     <h1>${esc(g.title)}</h1><div class="grid2"><div class="card"><div class="scroll">${g.theory}</div><div class="formula" style="margin-top:10px">${esc(g.formula)}</div></div>
     <div class="card"><h3>Ví dụ</h3>${g.examples.map(([e,v]) => `<div class="line"><div style="flex:1"><b>${esc(e)}</b><div class="vn">${esc(v)}</div></div>${speakBtn(e)}</div>`).join("")}
     ${window.GRAMMAR_REFS?.[g.id] ? `<p class="small"><b>Học thêm trong tài liệu của bạn:</b> ${esc(GRAMMAR_REFS[g.id])}</p>` : ""}
     <p class="small muted">Chưa hiểu? <a href="#/bot" data-ask="Giải thích thêm cho tôi về: ${esc(g.title)}, kèm 5 ví dụ đơn giản">Hỏi Trợ lý</a></p></div></div>
-    <h2 style="margin-top:20px">Bài tập</h2><div id="qz"></div>`;
-    mcQuiz(g.quiz, (r, n) => {
-      const pct = Math.round(r / n * 100); S.grammar[g.id] = Math.max(S.grammar[g.id] || 0, pct); addXP(10 + r * 4, "Bài ngữ pháp");
+    <h2 style="margin-top:20px">Bài tập <span class="muted" style="font-size:.7em">(${allQ.length} câu)</span></h2>
+    <div class="row" style="margin-bottom:10px"><button class="btn primary" id="q10">Làm 10 câu ngẫu nhiên</button><button class="btn" id="qall">Làm tất cả ${allQ.length} câu</button></div><div id="qz"></div>`;
+    const start = list => mcQuiz(list, (r, n) => {
+      const pct = Math.round(r / n * 100); S.grammar[g.id] = Math.max(S.grammar[g.id] || 0, pct); addXP(10 + r * 3, "Bài ngữ pháp");
       if (pct >= 80) reward("big", `${pct}% – Xuất sắc!<small>${esc(g.title)}</small>`);
       const nx = GRAMMAR[GRAMMAR.indexOf(g) + 1];
-      $("#qz").innerHTML = `<div class="card"><div class="score">${r}/${n}</div><div class="row" style="justify-content:center"><button class="btn" id="re">Làm lại</button>${nx ? `<a class="btn primary" href="#/grammar/${nx.id}">Bài tiếp: ${esc(nx.title)}</a>` : ""}</div></div>`;
-      $("#re").onclick = () => grammarPage(arg);
+      $("#qz").innerHTML = `<div class="card"><div class="score">${r}/${n}</div><div class="row" style="justify-content:center"><button class="btn" id="re">Làm 10 câu khác</button>${nx ? `<a class="btn primary" href="#/grammar/${nx.id}">Bài tiếp: ${esc(nx.title)}</a>` : ""}</div></div>`;
+      $("#re").onclick = () => start(shuffle(allQ).slice(0, 10));
     }, $("#qz"));
+    $("#q10").onclick = () => start(shuffle(allQ).slice(0, 10));
+    $("#qall").onclick = () => start(shuffle(allQ));
+    start(shuffle(allQ).slice(0, 10));
     return;
   }
   view.innerHTML = `<h1>Ngữ pháp</h1><p class="muted">${GRAMMAR.length} bài từ cơ bản đến TOEIC, giải thích bằng tiếng Việt. Tham khảo thêm: "Cẩm nang ngữ pháp trọng điểm TOEIC", "English Grammar in Use".</p>
-  ${[1,2,3,4].map(l => `<h2 style="margin-top:18px">${LEVELS[l]}</h2><div class="grid">${GRAMMAR.filter(g => g.level === l).map(g => `<a class="card tile" href="#/grammar/${g.id}"><h3>${esc(g.title)}</h3><div class="sub">${S.grammar[g.id] != null ? `Điểm cao nhất: ${S.grammar[g.id]}%` : "Chưa học"}</div><div class="bar"><i style="width:${S.grammar[g.id]||0}%"></i></div></a>`).join("")}</div>`).join("")}`;
+  ${[1,2,3,4].map(l => `<h2 style="margin-top:18px">${LEVELS[l]}</h2><div class="grid">${GRAMMAR.filter(g => g.level === l).map(g => `<a class="card tile" href="#/grammar/${g.id}"><h3>${esc(g.title)}</h3><div class="sub">${g.quiz.length + (window.GRAMMAR_EX?.[g.id]?.length || 0)} câu bài tập · ${S.grammar[g.id] != null ? `Điểm cao nhất: ${S.grammar[g.id]}%` : "Chưa học"}</div><div class="bar"><i style="width:${S.grammar[g.id]||0}%"></i></div></a>`).join("")}</div>`).join("")}`;
 }
 
 /* ---------------- Luyện nghe ---------------- */
@@ -634,13 +639,29 @@ function writePage(arg){
     return;
   }
   const wt = sessionStorage.wtab || "essay";
-  const wtabs = `<div class="tabs">${[["essay","Bài viết có đề"],["build","Ghép câu (Việt → Anh)"],["trans","Dịch câu"]].map(([k,t]) => `<button data-wt="${k}" class="${wt===k?"on":""}">${t}</button>`).join("")}</div>`;
+  const wtabs = `<div class="tabs">${[["essay","Bài viết có đề"],["samples","Bài văn mẫu"],["build","Ghép câu (Việt → Anh)"],["trans","Dịch câu"]].map(([k,t]) => `<button data-wt="${k}" class="${wt===k?"on":""}">${t}</button>`).join("")}</div>`;
+  if (wt === "samples") return samplesPage(wtabs);
   if (wt !== "essay") return sentencePractice(wt, wtabs);
   view.innerHTML = `<h1>Luyện viết</h1>${wtabs}<p class="muted">Mỗi bài có đề, dàn ý và bài mẫu. Viết xong bấm "Nộp & chấm bài".</p>
   ${[1,2,3,4].map(l => `<h2 style="margin-top:16px">${LEVELS[l]}</h2><div class="grid">${WRITING.filter(w => w.level === l).map(w => `<a class="card tile" href="#/write/${w.id}"><div class="chip small">${esc(w.type)}</div><h3 style="margin-top:6px">${esc(w.title)}</h3><div class="sub">${S.write[w.id]?.done ? "Đã nộp" : S.write[w.id]?.text ? "Đang viết dở" : "Chưa làm"}</div></a>`).join("")}</div>`).join("")}`;
   $$("[data-wt]").forEach(b => b.onclick = () => { sessionStorage.wtab = b.dataset.wt; writePage(); });
 }
 
+function samplesPage(wtabs){
+  const types = [...new Set(WRITING_SAMPLES.map(x => x.type))], ft = sessionStorage.wst || "";
+  view.innerHTML = `<h1>Luyện viết</h1>${wtabs}<p class="muted">${WRITING_SAMPLES.length} bài văn mẫu từ dễ đến khó. Đọc bài, nghe đọc mẫu, rồi học thuộc các <b>cụm từ hay</b> để dùng trong bài của bạn.</p>
+  <div class="tabs"><button data-st="" class="${!ft?"on":""}">Tất cả</button>${types.map(t => `<button data-st="${esc(t)}" class="${ft===t?"on":""}">${esc(t)}</button>`).join("")}</div>
+  ${[1,2,3,4].map(l => { const list = WRITING_SAMPLES.filter(x => x.level === l && (!ft || x.type === ft)); return list.length ? `<h2 style="margin-top:14px">${LEVELS[l]}</h2>` + list.map(x => `<details class="card" style="margin-bottom:10px"><summary style="cursor:pointer"><span class="chip small">${esc(x.type)}</span> <b>${esc(x.title)}</b>${S.samples?.[x.id] ? ' <span class="chip small" style="color:var(--ok)">đã đọc</span>' : ""}</summary>
+    <p class="small muted" style="margin-top:10px"><b>Tình huống:</b> ${esc(x.situation)}</p>
+    <pre class="tpl">${esc(x.text)}</pre>
+    <div class="row" style="margin:8px 0">${speakBtn(x.text.replace(/^(To|From|Subject):.*$/gm, "").slice(0, 1800), " Nghe đọc mẫu")}<button class="btn sm" data-tr="${x.id}">Đánh dấu đã đọc</button></div>
+    <div class="explain"><b>Ý chính / Ghi chú:</b> ${esc(x.vn)}</div>
+    <h3 style="margin-top:12px">Cụm từ hay</h3>${x.phrases.map(([e,v]) => `<div class="line"><div style="flex:1"><b>${esc(e)}</b><div class="vn">${esc(v)}</div></div>${speakBtn(e.replace(/\.\.\./g, ""))}</div>`).join("")}
+  </details>`).join("") : ""; }).join("")}`;
+  $$("[data-wt]").forEach(b => b.onclick = () => { sessionStorage.wtab = b.dataset.wt; writePage(); });
+  $$("[data-st]").forEach(b => b.onclick = () => { sessionStorage.wst = b.dataset.st; writePage(); });
+  $$("[data-tr]").forEach(b => b.onclick = () => { S.samples = S.samples || {}; if (!S.samples[b.dataset.tr]) { S.samples[b.dataset.tr] = today(); addXP(5, "Đọc bài văn mẫu"); } b.textContent = "Đã đọc ✓"; });
+}
 function sentencePractice(mode, wtabs){
   const lv = +(sessionStorage.wlv || S.level || 1);
   view.innerHTML = `<h1>Luyện viết</h1>${wtabs}<div class="tabs">${[1,2,3,4].map(l => `<button data-wl="${l}" class="${l===lv?"on":""}">${LEVELS[l]}</button>`).join("")}</div><div id="sp">Đang tải ngân hàng câu...</div>`;
@@ -684,12 +705,25 @@ function sentencePractice(mode, wtabs){
 function toeicPage(){
   const tab = sessionStorage.ttab || "p5";
   view.innerHTML = `<h1>Luyện đề TOEIC</h1><p class="muted">Ngân hàng: ${TOEIC_P2.length} câu Part 2 · ${TOEIC_P34.length} bài Part 3–4 · ${TOEIC_P5.length} câu Part 5 · ${TOEIC_P6.length} bài Part 6 · ${TOEIC_P7.length} bài Part 7. Câu hỏi soạn theo đúng dạng đề thi.</p>
-  <div class="tabs">${[["mock","Thi thử mini (có giờ)"],["p2","Part 2 – Hỏi đáp"],["p34","Part 3–4 – Hội thoại, bài nói"],["p5","Part 5 – Điền câu"],["p6","Part 6 – Điền đoạn văn"],["p7","Part 7 – Đọc hiểu"]].map(([k,t]) => `<button data-t="${k}" class="${tab===k?"on":""}">${t}</button>`).join("")}</div><div id="tb"></div>`;
+  <div class="tabs">${[["mock","Thi thử mini (có giờ)"],["gram","Ngữ pháp theo chủ đề"],["p2","Part 2 – Hỏi đáp"],["p34","Part 3–4 – Hội thoại, bài nói"],["p5","Part 5 – Điền câu"],["p6","Part 6 – Điền đoạn văn"],["p7","Part 7 – Đọc hiểu"]].map(([k,t]) => `<button data-t="${k}" class="${tab===k?"on":""}">${t}</button>`).join("")}</div><div id="tb"></div>`;
   $$("[data-t]").forEach(b => b.onclick = () => { sessionStorage.ttab = b.dataset.t; toeicPage(); });
   const tb = $("#tb");
   const finish = (r, n, name) => { S.toeic = S.toeic || {}; S.toeic[name] = (S.toeic[name] || 0) + r; addXP(r * 3, name); if (r / n >= .8) reward("big", `${r}/${n} câu đúng!<small>${name}</small>`);
     tb.innerHTML = `<div class="card"><div class="score">${r}/${n}</div><div class="row" style="justify-content:center"><button class="btn primary" id="ag">Làm tiếp</button></div></div>`; $("#ag").onclick = toeicPage; };
   if (tab === "mock") return mockTest(tb);
+  if (tab === "gram") {
+    const pool = g => g.quiz.concat(window.GRAMMAR_EX?.[g.id] || []), total = GRAMMAR.reduce((a, g) => a + pool(g).length, 0);
+    tb.innerHTML = `<div class="card" style="max-width:680px"><p>Ngân hàng <b>${total.toLocaleString("vi-VN")} câu</b> ngữ pháp, chia theo ${GRAMMAR.length} chủ đề. Chọn chủ đề rồi làm 20 câu.</p>
+      <label for="gsel">Chủ đề</label><select id="gsel"><option value="">Trộn tất cả chủ đề (theo trình độ của bạn)</option>${[1,2,3,4].map(l => `<optgroup label="${LEVELS[l]}">${GRAMMAR.filter(g => g.level === l).map(g => `<option value="${g.id}">${esc(g.title)} (${pool(g).length} câu)</option>`).join("")}</optgroup>`).join("")}</select>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="gst">Bắt đầu 20 câu</button></div></div>`;
+    $("#gst").onclick = () => {
+      const id = $("#gsel").value, lv = S.level || 1;
+      const src = id ? pool(GRAMMAR.find(g => g.id === id)).map(q => [q, id]) : GRAMMAR.filter(g => g.level <= Math.max(lv, 2)).flatMap(g => pool(g).map(q => [q, g.id]));
+      const items = shuffle(src).slice(0, 20).map(([[q, opts, ans, why], gid]) => ({part: "Ngữ pháp", head: `<div class="chip small">${esc(GRAMMAR.find(g => g.id === gid).title)}</div>`, q, opts, ans, why}));
+      runItems(items, tb, (r, n) => finish(r, n, "Ngữ pháp"));
+    };
+    return;
+  }
   if (tab === "p34") {
     const set = shuffle(TOEIC_P34).slice(0, 3);
     return runItems(set.flatMap(toItems34), tb, (r, n) => finish(r, n, "Part 3–4"));

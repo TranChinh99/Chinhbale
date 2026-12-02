@@ -10,10 +10,10 @@ Web app học tiếng Anh từ **mất gốc** đến **TOEIC 900**, dùng đư�
 | Từ vựng | 3.700+ từ: 168 từ giao tiếp, 600 từ TOEIC (50 bài, khớp sách 600 Essential Words), 2.036 từ thông dụng (Oxford 3000), 910 từ vựng Part 7 – có phiên âm, nghĩa Việt, câu ví dụ. Thẻ lật, kiểm tra 4 kiểu, ôn tập ngắt quãng |
 | Ngân hàng câu | 19.700 câu Anh – Việt (Tatoeba), 9.500 câu có giọng đọc người thật |
 | Luyện đề TOEIC | 60 câu Part 2, 15 bài Part 3–4 (có giọng đọc), 150 câu Part 5, 9 bài Part 6, 12 bài Part 7 (có đoạn kép), thi thử mini 25 phút có quy đổi điểm |
-| Ngữ pháp | 65 bài, phủ đủ 27 chủ điểm trong tài liệu học tập, mỗi bài ghi chương tương ứng trong sách, giải thích bằng tiếng Việt + bài tập |
+| Ngữ pháp | 65 bài, phủ đủ 27 chủ điểm trong tài liệu học tập; ngân hàng 1.322 câu bài tập (mỗi chủ đề ≥ 20 câu) có giải thích; mỗi bài ghi chương tương ứng trong sách, giải thích bằng tiếng Việt + bài tập |
 | Nghe | 12 hội thoại theo chủ đề, nghe chép chính tả 19.000 câu (giọng người thật), danh sách video/phim/hoạt hình |
 | Nói | Shadowing có chấm điểm phát âm, hội thoại phân vai, nói tự do kiểu TOEIC Speaking |
-| Viết | Ghép câu Việt → Anh, dịch câu, và 9 đề (câu, đoạn văn, ghi chú, email, thông báo, thư, bài luận TOEIC) có dàn ý + bài mẫu + chấm bài |
+| Viết | 20 bài văn mẫu (đoạn văn, email, thư, thông báo, báo cáo, thư xin việc, bài luận TOEIC, mô tả biểu đồ) kèm cụm từ hay; ghép câu Việt → Anh, dịch câu, và 9 đề (câu, đoạn văn, ghi chú, email, thông báo, thư, bài luận TOEIC) có dàn ý + bài mẫu + chấm bài |
 | Sách song ngữ | 10 truyện Anh – Việt theo cấp độ, đọc mẫu, chạm vào từ để tra nghĩa |
 | Trợ lý | Tra từ, gợi ý ngữ pháp, lộ trình (ngoại tuyến); bật Gemini miễn phí để có gia sư AI |
 | Lộ trình | 4 giai đoạn (0 → 450 → 650 → 800 → 900+), 21 bước nối bài trong app với sách trong thư mục Tài liệu học tập |
