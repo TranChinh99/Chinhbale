@@ -9,8 +9,8 @@ Web app học tiếng Anh từ **mất gốc** đến **TOEIC 900**, dùng đư�
 |---|---|
 | Từ vựng | 2.800+ từ: 168 từ giao tiếp, 600 từ TOEIC (50 chủ đề), 2.036 từ thông dụng (Oxford 3000) – có phiên âm, nghĩa Việt, câu ví dụ. Thẻ lật, kiểm tra 4 kiểu, ôn tập ngắt quãng |
 | Ngân hàng câu | 19.700 câu Anh – Việt (Tatoeba), 9.500 câu có giọng đọc người thật |
-| Luyện đề TOEIC | Part 2 (hỏi đáp nghe), Part 5 (60 câu điền từ), Part 6, Part 7 – có giải thích |
-| Ngữ pháp | 24 bài giải thích bằng tiếng Việt + bài tập có giải thích |
+| Luyện đề TOEIC | 60 câu Part 2, 15 bài Part 3–4 (có giọng đọc), 150 câu Part 5, 9 bài Part 6, 12 bài Part 7 (có đoạn kép), thi thử mini 25 phút có quy đổi điểm |
+| Ngữ pháp | 50 bài (từ to be đến đảo ngữ, câu giả định, chiến thuật Part 5–6), giải thích bằng tiếng Việt + bài tập |
 | Nghe | 12 hội thoại theo chủ đề, nghe chép chính tả 19.000 câu (giọng người thật), danh sách video/phim/hoạt hình |
 | Nói | Shadowing có chấm điểm phát âm, hội thoại phân vai, nói tự do kiểu TOEIC Speaking |
 | Viết | Ghép câu Việt → Anh, dịch câu, và 9 đề (câu, đoạn văn, ghi chú, email, thông báo, thư, bài luận TOEIC) có dàn ý + bài mẫu + chấm bài |

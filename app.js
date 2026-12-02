@@ -11,6 +11,8 @@ const today = () => dayStr();
 const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return dayStr(d); };
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const view = $("#view");
+// Xáo trộn thứ tự đáp án, trả về [đáp án mới, vị trí đáp án đúng mới]
+const mixOpts = (opts, ans) => { const order = shuffle(opts.map((_, k) => k)); return [order.map(k => opts[k]), order.indexOf(ans)]; };
 
 /* ---------------- Lưu tiến độ ---------------- */
 const KEY = "rt900";
@@ -386,7 +388,7 @@ function mcQuiz(items, onEnd, holder){
   let i = 0, right = 0;
   const show = () => {
     if (i >= items.length) return onEnd(right, items.length);
-    const [q, opts, ans, why] = items[i];
+    const [q, opts0, ans0, why] = items[i]; const [opts, ans] = mixOpts(opts0, ans0);
     holder.innerHTML = `<div class="card"><div class="chip">Câu ${i+1}/${items.length}</div><p style="font-size:18px;font-weight:600;margin-top:10px">${esc(q)}</p>
     ${opts.map((o,k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}<div id="mx"></div></div>`;
     $$(".opt", holder).forEach(b => b.onclick = () => {
@@ -678,17 +680,22 @@ function sentencePractice(mode, wtabs){
 /* ---------------- Luyện đề TOEIC ---------------- */
 function toeicPage(){
   const tab = sessionStorage.ttab || "p5";
-  view.innerHTML = `<h1>Luyện đề TOEIC</h1><p class="muted">Câu hỏi soạn theo đúng dạng đề thi. Part 3–4 (hội thoại, bài nói) có trong mục <a href="#/listen">Nghe</a>.</p>
-  <div class="tabs">${[["p2","Part 2 – Hỏi đáp"],["p5","Part 5 – Điền câu"],["p6","Part 6 – Điền đoạn văn"],["p7","Part 7 – Đọc hiểu"]].map(([k,t]) => `<button data-t="${k}" class="${tab===k?"on":""}">${t}</button>`).join("")}</div><div id="tb"></div>`;
+  view.innerHTML = `<h1>Luyện đề TOEIC</h1><p class="muted">Ngân hàng: ${TOEIC_P2.length} câu Part 2 · ${TOEIC_P34.length} bài Part 3–4 · ${TOEIC_P5.length} câu Part 5 · ${TOEIC_P6.length} bài Part 6 · ${TOEIC_P7.length} bài Part 7. Câu hỏi soạn theo đúng dạng đề thi.</p>
+  <div class="tabs">${[["mock","Thi thử mini (có giờ)"],["p2","Part 2 – Hỏi đáp"],["p34","Part 3–4 – Hội thoại, bài nói"],["p5","Part 5 – Điền câu"],["p6","Part 6 – Điền đoạn văn"],["p7","Part 7 – Đọc hiểu"]].map(([k,t]) => `<button data-t="${k}" class="${tab===k?"on":""}">${t}</button>`).join("")}</div><div id="tb"></div>`;
   $$("[data-t]").forEach(b => b.onclick = () => { sessionStorage.ttab = b.dataset.t; toeicPage(); });
   const tb = $("#tb");
   const finish = (r, n, name) => { S.toeic = S.toeic || {}; S.toeic[name] = (S.toeic[name] || 0) + r; addXP(r * 3, name); if (r / n >= .8) reward("big", `${r}/${n} câu đúng!<small>${name}</small>`);
     tb.innerHTML = `<div class="card"><div class="score">${r}/${n}</div><div class="row" style="justify-content:center"><button class="btn primary" id="ag">Làm tiếp</button></div></div>`; $("#ag").onclick = toeicPage; };
+  if (tab === "mock") return mockTest(tb);
+  if (tab === "p34") {
+    const set = shuffle(TOEIC_P34).slice(0, 3);
+    return runItems(set.flatMap(toItems34), tb, (r, n) => finish(r, n, "Part 3–4"));
+  }
   if (tab === "p5") { const qs = shuffle(TOEIC_P5).slice(0, 10); mcQuiz(qs, (r, n) => finish(r, n, "Part 5"), tb); }
   else if (tab === "p2") {
     const qs = shuffle(TOEIC_P2).slice(0, 8); let i = 0, right = 0;
     const show = () => { if (i >= qs.length) return finish(right, qs.length, "Part 2");
-      const [q, opts, ans, why] = qs[i];
+      const [q, opts0, ans0, why] = qs[i]; const [opts, ans] = mixOpts(opts0, ans0);
       tb.innerHTML = `<div class="card" style="max-width:640px"><div class="chip">Câu ${i+1}/${qs.length}</div><p class="muted small" style="margin-top:8px">Nghe câu hỏi và 3 câu trả lời (A, B, C), chọn câu phù hợp nhất. Lời được ẩn như thi thật.</p>
         <button class="btn yellow" id="pl">${ico("play",16)} Nghe</button><div style="margin-top:10px">${["A","B","C"].map((l,k) => `<button class="opt" data-k="${k}">(${l})</button>`).join("")}</div><div id="ex"></div></div>`;
       const play = async () => { stopSay(); await say(q, {voice: 0, pitch: 1.1}); for (let k = 0; k < 3; k++) { await new Promise(r => setTimeout(r, 400)); await say(["A","B","C"][k] + ". " + opts[k], {voice: 1, pitch: .85}); } };
@@ -706,6 +713,54 @@ function toeicPage(){
     const items = P.q.map((q, k) => [tab === "p6" ? `Chỗ trống [${k+1}]` : q[0], q[1], q[2], q[3] || ""]);
     mcQuiz(items, (r, n) => finish(r, n, tab === "p6" ? "Part 6" : "Part 7"), $("#qq"));
   }
+}
+
+async function playSet(d){ stopSay(); for (const [w, en] of d.lines) { await say(en, {voice: w === "B" ? 1 : w === "N" ? 2 : 0, pitch: w === "B" ? .85 : w === "N" ? 1 : 1.1}); await new Promise(r => setTimeout(r, 300)); } }
+function toItems34(d){
+  return d.quiz.map((q, k) => ({part: d.part === 4 ? "Part 4" : "Part 3", head: `<div class="chip small">${d.part === 4 ? "Part 4 – Bài nói" : "Part 3 – Hội thoại"}: ${esc(d.title)}</div>`,
+    q: q[0], opts: q[1], ans: q[2], why: "", audio: () => playSet(d), autoplay: k === 0, script: d.lines.map(l => l[0] + ": " + l[1]).join("\n")}));
+}
+function itemsP2(n){ return shuffle(TOEIC_P2).slice(0, n).map(([q, opts0, ans0, why]) => { const [opts, ans] = mixOpts(opts0, ans0); return {fixed: true, part: "Part 2", head: '<div class="chip small">Part 2 – Hỏi đáp</div>', q: "Nghe câu hỏi và chọn câu trả lời đúng nhất.", opts: ["(A)","(B)","(C)"], ans, why: `${q} — ${opts.map((o,j) => "(" + "ABC"[j] + ") " + o).join(" ")}. ${why}`,
+  audio: async () => { stopSay(); await say(q, {voice: 0, pitch: 1.1}); for (let k = 0; k < 3; k++) { await new Promise(r => setTimeout(r, 350)); await say("ABC"[k] + ". " + opts[k], {voice: 1, pitch: .85}); } }, autoplay: true}; }); }
+function itemsP5(n){ return shuffle(TOEIC_P5).slice(0, n).map(([q, opts, ans, why]) => ({part: "Part 5", head: '<div class="chip small">Part 5 – Điền vào câu</div>', q, opts, ans, why})); }
+function itemsPassage(P, part){ return P.q.map((q, k) => ({part, head: `<div class="chip small">${part}: ${esc(P.title)}</div><pre class="tpl" style="margin-top:8px">${esc(P.text)}</pre>`, q: part === "Part 6" ? `Chỗ trống [${k+1}]` : q[0], opts: q[1], ans: q[2], why: q[3] || ""})); }
+function runItems(items, holder, onEnd, opt = {}){
+  let i = 0, right = 0; const byPart = {}; let left = opt.seconds || 0, timer = null;
+  const fmt = t => `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;
+  if (left) timer = setInterval(() => { left--; const c = $("#clock"); if (c) c.textContent = fmt(left); if (left <= 0) { clearInterval(timer); i = items.length; show(); } }, 1000);
+  const show = () => {
+    if (i >= items.length || !holder.isConnected) { clearInterval(timer); stopSay(); if (holder.isConnected) onEnd(right, items.length, byPart); return; }
+    const it = items[i]; if (!it.fixed && !it.mixed) { [it.opts, it.ans] = mixOpts(it.opts, it.ans); it.mixed = true; } byPart[it.part] = byPart[it.part] || [0, 0]; byPart[it.part][1]++;
+    holder.innerHTML = `<div class="card" style="max-width:760px"><div class="row" style="justify-content:space-between"><span class="chip">Câu ${i+1}/${items.length}</span>${left ? `<span class="chip">Còn <b id="clock">${fmt(left)}</b></span>` : ""}</div>
+      <div style="margin-top:10px">${it.head || ""}</div>${it.audio ? `<button class="btn yellow" id="pa" style="margin-top:8px">${ico("play",16)} Nghe</button>` : ""}
+      <p style="font-size:18px;font-weight:600;margin-top:10px">${esc(it.q)}</p>${it.opts.map((o,k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}<div id="ix"></div></div>`;
+    if (it.audio) { $("#pa", holder).onclick = it.audio; if (it.autoplay) it.audio(); }
+    $$(".opt", holder).forEach(b => b.onclick = () => {
+      if ($("#inx", holder)) return; const k = +b.dataset.k, ok = k === it.ans;
+      b.classList.add(ok ? "right" : "wrong"); $$(".opt", holder)[it.ans].classList.add("right");
+      if (ok) { right++; byPart[it.part][0]++; reward("ok"); } else reward("bad");
+      $("#ix", holder).innerHTML = `${it.why ? `<div class="explain">${esc(it.why)}</div>` : ""}${it.script ? `<details class="small" style="margin-top:6px"><summary>Xem lời bài nghe</summary><pre class="tpl">${esc(it.script)}</pre></details>` : ""}<div class="row" style="margin-top:10px"><button class="btn primary" id="inx">Tiếp →</button></div>`;
+      $("#inx", holder).onclick = () => { i++; show(); };
+    });
+  };
+  show();
+}
+function mockTest(tb){
+  tb.innerHTML = `<div class="card" style="max-width:640px"><h3>Bài thi thử mini</h3><p>Khoảng 32 câu trộn đủ các Part: 5 câu Part 2, 2 bài Part 3–4, 10 câu Part 5, 1 bài Part 6, 2 bài Part 7. Thời gian <b>25 phút</b>. Hết giờ bài tự nộp.</p>
+  <p class="small muted">Điểm quy đổi chỉ mang tính tham khảo để theo dõi tiến bộ, không thay thế đề thi thật.</p><button class="btn primary" id="go">Bắt đầu</button>
+  ${(S.mocks || []).length ? `<h3 style="margin-top:16px">Lịch sử</h3>${S.mocks.slice(-8).reverse().map(m => `<div class="line"><span style="flex:1">${esc(m.d)}</span><b>${m.r}/${m.n}</b><span class="chip">~${m.est}</span></div>`).join("")}` : ""}</div>`;
+  $("#go").onclick = () => {
+    const items = [...itemsP2(5), ...shuffle(TOEIC_P34).slice(0, 2).flatMap(toItems34), ...itemsP5(10), ...itemsPassage(shuffle(TOEIC_P6)[0], "Part 6"), ...shuffle(TOEIC_P7).slice(0, 2).flatMap(P => itemsPassage(P, "Part 7"))];
+    runItems(items, tb, (r, n, byPart) => {
+      const est = Math.round((10 + r / n * 980) / 5) * 5;
+      S.mocks = (S.mocks || []).concat({d: today(), r, n, est}); addXP(r * 4, "Thi thử");
+      if (r / n >= .7) reward("big", `~${est} điểm!<small>Tiếp tục cố gắng nhé</small>`);
+      tb.innerHTML = `<div class="card" style="max-width:640px"><h3>Kết quả thi thử</h3><div class="score">${r}/${n}</div><p style="text-align:center">Điểm quy đổi tham khảo: <b>~${est}/990</b></p>
+        ${Object.entries(byPart).map(([p,[a,b]]) => `<div class="line"><span style="flex:1">${p}</span><b>${a}/${b}</b><div class="bar" style="width:40%"><i style="width:${a/b*100}%"></i></div></div>`).join("")}
+        <p class="small muted">Part nào thấp thì luyện thêm Part đó và ôn bài ngữ pháp tương ứng.</p><button class="btn primary" id="ag">Thi lại</button></div>`;
+      $("#ag").onclick = () => mockTest(tb);
+    }, {seconds: 25 * 60});
+  };
 }
 
 /* ---------------- Sách song ngữ ---------------- */
